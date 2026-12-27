@@ -1,0 +1,12 @@
+{% if messages %}
+<div class="az-toast-stack" aria-live="polite" aria-relevant="additions">
+	{% for message in messages %}
+	<div class="az-glass-toast {% if message.tags == 'error' %}is-error{% elif message.tags == 'success' %}is-success{% else %}is-info{% endif %}" role="status" data-glass-toast>
+		<span class="az-toast-orb" data-toast-orb aria-hidden="true"></span>
+		<span class="az-toast-mark {% if message.tags == 'error' %}text-rose-700{% elif message.tags == 'success' %}text-emerald-700{% else %}text-sky-700{% endif %}" aria-hidden="true">{% if message.tags == 'error' %}!{% elif message.tags == 'success' %}✓{% else %}i{% endif %}</span>
+		<span class="az-toast-copy">{{ message }}</span>
+		<button type="button" class="az-toast-close" data-toast-close aria-label="Dismiss notification">×</button>
+	</div>
+	{% endfor %}
+</div>
+{% endif %}

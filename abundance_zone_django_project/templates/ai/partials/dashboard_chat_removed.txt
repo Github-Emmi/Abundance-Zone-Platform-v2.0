@@ -1,0 +1,1 @@
+Intentional: the full-page AI chat card has been replaced by the floating glass widget. Keep analytics and ML cards in the desktop dashboard layout.

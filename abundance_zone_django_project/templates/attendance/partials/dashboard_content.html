@@ -1,0 +1,39 @@
+<div id="attendance-dashboard-content" aria-live="polite">
+  <section class="mb-5 grid gap-3 sm:grid-cols-2 2xl:grid-cols-4" aria-label="Attendance summary">
+    <article class="az-card p-4"><div class="flex items-center justify-between"><p class="text-xs font-medium text-slate-500">Attendance records</p><span class="az-icon h-8 w-8 bg-slate-100 text-slate-700" aria-hidden="true">▤</span></div><p class="mt-2 text-2xl font-bold text-slate-950">{{ summary.total }}</p><p class="mt-1 text-xs text-slate-400">Across the selected events and period</p></article>
+    <article class="az-card p-4"><div class="flex items-center justify-between"><p class="text-xs font-medium text-slate-500">Attended</p><span class="az-icon h-8 w-8 bg-emerald-50 text-emerald-700" aria-hidden="true">✓</span></div><p class="mt-2 text-2xl font-bold text-emerald-800">{{ summary.attended }}</p><p class="mt-1 text-xs text-slate-400">Present, checked in, early departure, or late</p></article>
+    <article class="az-card p-4"><div class="flex items-center justify-between"><p class="text-xs font-medium text-slate-500">Attendance rate</p><span class="az-icon h-8 w-8 bg-sky-50 text-sky-700" aria-hidden="true">↗</span></div><p class="mt-2 text-2xl font-bold text-slate-950">{{ summary.attendance_rate }}%</p><p class="mt-1 text-xs text-slate-400">Attended / eligible records; excused entries excluded</p></article>
+    <article class="az-card p-4"><div class="flex items-center justify-between"><p class="text-xs font-medium text-slate-500">Absent / excused</p><span class="az-icon h-8 w-8 bg-amber-50 text-amber-700" aria-hidden="true">!</span></div><p class="mt-2 text-2xl font-bold text-slate-950">{{ summary.absent }}<span class="mx-1 text-slate-300">/</span>{{ summary.excused }}</p><p class="mt-1 text-xs text-slate-400">{{ summary.pending }} pending check-in</p></article>
+  </section>
+
+  <section class="mb-5 grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(18rem,.8fr)]" aria-label="Attendance analysis">
+    <article class="az-card min-w-0 p-4 sm:p-5">
+      <div class="mb-4"><h2 class="font-bold text-slate-950">Attendance trend</h2><p class="mt-1 text-xs text-slate-500">Recorded attendance by event date over the last 30 days</p></div>
+      <div class="relative h-56 w-full sm:h-64"><canvas id="attendanceTrendChart" aria-label="Attendance trend over the last 30 days"></canvas></div>
+      {{ trend|json_script:"attendance-trend-data" }}
+    </article>
+    <article class="az-card p-4 sm:p-5">
+      <div class="mb-4"><h2 class="font-bold text-slate-950">By branch</h2><p class="mt-1 text-xs text-slate-500">Attendance rate for eligible records</p></div>
+      <div class="space-y-4">
+        {% for row in branch_breakdown %}<div><div class="mb-1.5 flex items-center justify-between gap-3"><span class="truncate text-sm font-medium text-slate-700">{{ row.branch }}</span><span class="shrink-0 text-xs font-semibold text-slate-600">{{ row.rate }}% <span class="font-normal text-slate-400">({{ row.attended }}/{{ row.eligible }})</span></span></div><div class="h-1.5 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-emerald-600" style="width: {{ row.rate }}%"></div></div></div>
+        {% empty %}<p class="py-8 text-center text-sm text-slate-500">Branch comparison will appear when attendance is recorded.</p>{% endfor %}
+      </div>
+    </article>
+  </section>
+
+  <section class="az-card overflow-hidden" aria-labelledby="attendance-records-heading">
+    <header class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div><h2 id="attendance-records-heading" class="font-bold text-slate-950">Attendance records</h2><p class="mt-1 text-xs text-slate-500">Search, filter, and maintain the event attendance ledger.</p></div>
+      <a href="{{ export_url }}" class="btn btn-ghost btn-sm rounded-xl"><span aria-hidden="true">⇩</span> Export CSV</a>
+    </header>
+    <form id="attendance-filters" method="get" action="{% url 'accounts:admin_attendance' %}" hx-get="{% url 'accounts:admin_attendance' %}" hx-trigger="submit, change delay:250ms from:select, change delay:250ms from:input[type=date], keyup changed delay:350ms from:input[name=q]" hx-target="#attendance-dashboard-content" hx-swap="outerHTML" hx-push-url="true" class="grid gap-3 border-b border-slate-100 bg-slate-50/60 p-4 sm:grid-cols-2 xl:grid-cols-[minmax(12rem,1.6fr)_repeat(4,minmax(9rem,1fr))_auto] xl:items-end">
+      <label class="form-control"><span class="label-text mb-1 text-xs font-semibold text-slate-500">Search records</span><input name="q" type="search" value="{{ filters.q }}" placeholder="Name, email, username, or event" class="input input-bordered input-sm rounded-xl bg-white"></label>
+      <label class="form-control"><span class="label-text mb-1 text-xs font-semibold text-slate-500">Event</span><select name="event" class="select select-bordered select-sm rounded-xl bg-white"><option value="">All events</option>{% for event in events %}<option value="{{ event.pk }}" {% if filters.event == event.pk|stringformat:"s" %}selected{% endif %}>{{ event.title }} · {{ event.starts_at|date:"M j, Y" }}</option>{% endfor %}</select></label>
+      <label class="form-control"><span class="label-text mb-1 text-xs font-semibold text-slate-500">Branch</span><select name="branch" class="select select-bordered select-sm rounded-xl bg-white"><option value="">All branches</option><option value="regional" {% if filters.branch == "regional" %}selected{% endif %}>Regional events</option>{% for branch in branches %}<option value="{{ branch.pk }}" {% if filters.branch == branch.pk|stringformat:"s" %}selected{% endif %}>{{ branch.name }}</option>{% endfor %}</select></label>
+      <label class="form-control"><span class="label-text mb-1 text-xs font-semibold text-slate-500">Status</span><select name="status" class="select select-bordered select-sm rounded-xl bg-white"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <div class="grid grid-cols-2 gap-2"><label class="form-control"><span class="label-text mb-1 text-xs font-semibold text-slate-500">From</span><input type="date" name="from" value="{{ filters.from }}" class="input input-bordered input-sm rounded-xl bg-white"></label><label class="form-control"><span class="label-text mb-1 text-xs font-semibold text-slate-500">To</span><input type="date" name="to" value="{{ filters.to }}" class="input input-bordered input-sm rounded-xl bg-white"></label></div>
+      <div class="flex gap-2"><button type="submit" class="btn btn-primary btn-sm flex-1 rounded-xl">Apply</button><a href="{% url 'accounts:admin_attendance' %}" hx-get="{% url 'accounts:admin_attendance' %}" hx-target="#attendance-dashboard-content" hx-swap="outerHTML" hx-push-url="true" class="btn btn-ghost btn-sm rounded-xl" aria-label="Clear attendance filters">Clear</a></div>
+    </form>
+    {% include "attendance/partials/results.html" %}
+  </section>
+</div>

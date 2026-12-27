@@ -1,0 +1,9 @@
+<fieldset class="form-control min-w-0 sm:col-span-2 lg:col-span-3" data-department-selector>
+  <div class="flex flex-wrap items-end justify-between gap-2">
+    <legend class="label pb-1"><span class="label-text text-xs font-semibold text-slate-600">{{ department_field.label }}</span></legend>
+    <div class="flex gap-1"><button type="button" class="btn btn-ghost btn-xs rounded-lg text-brand-700" data-select-all-departments>Select all departments</button><button type="button" class="btn btn-ghost btn-xs rounded-lg text-slate-500" data-clear-departments>Clear</button></div>
+  </div>
+  <div class="department-selector-panel" data-department-options>{{ department_field }}</div>
+  {% if department_field.help_text %}<p class="mt-2 text-[11px] leading-5 text-slate-500">{{ department_field.help_text }}</p>{% endif %}
+  {% for error in department_field.errors %}<p class="mt-1 text-xs text-rose-700">{{ error }}</p>{% endfor %}
+</fieldset>

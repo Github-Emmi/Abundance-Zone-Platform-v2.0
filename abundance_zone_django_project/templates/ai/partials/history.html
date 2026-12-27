@@ -1,0 +1,20 @@
+<div id="ai-history-list" class="space-y-2">
+{% for conversation in conversations %}
+<article class="rounded-xl border border-slate-200/70 bg-white/80 p-3 shadow-sm">
+  <div class="flex items-start gap-3">
+    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700">✦</span>
+    <div class="min-w-0 flex-1">
+      <button type="button" class="block w-full text-left" hx-get="{% url 'ai:conversation_load' conversation.id %}" hx-target="#ai-floating-messages" hx-swap="innerHTML" @click="chatFromHistory = true; tab = 'chat'">
+        <p class="truncate text-sm font-semibold text-slate-900">{{ conversation.title }}</p>
+        <p class="mt-1 text-xs text-slate-400">{{ conversation.updated_at|date:"M j, Y · g:i A" }} · {{ conversation.messages.count }} messages</p>
+      </button>
+    </div>
+    <form hx-post="{% url 'ai:conversation_delete' conversation.id %}" hx-target="#ai-history-list" hx-swap="outerHTML">
+      {% csrf_token %}<button type="submit" class="btn btn-ghost btn-xs text-slate-400" aria-label="Delete conversation">×</button>
+    </form>
+  </div>
+</article>
+{% empty %}
+<p class="py-10 text-center text-sm text-slate-400">No saved AI conversations yet.</p>
+{% endfor %}
+</div>

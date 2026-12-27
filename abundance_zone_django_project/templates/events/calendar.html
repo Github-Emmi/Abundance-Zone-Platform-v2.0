@@ -1,0 +1,10 @@
+{% extends "base_admin.html" %}
+{% block title %}Event calendar · Abundance Zone{% endblock %}
+{% block admin_content %}
+<header class="mb-5">
+  <p class="text-xs font-bold uppercase tracking-[.14em] text-brand-700">Programmes and gatherings</p>
+  <h1 class="mt-1 text-2xl font-bold text-slate-950">Event calendar</h1>
+  <p class="mt-1 text-sm text-slate-500">Plan events, review registrations, and manage attendance across the network.</p>
+</header>
+{% include "events/partials/calendar_dashboard.html" %}
+{% endblock %}

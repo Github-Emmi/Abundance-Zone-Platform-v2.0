@@ -1,0 +1,38 @@
+{% load static %}
+<aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-[280px] -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0" :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" aria-label="Super Admin navigation">
+  <div class="flex h-[76px] shrink-0 items-center gap-3 border-b border-slate-100 px-5">
+    <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-600 text-lg font-black text-white shadow-sm">AZ</div>
+    <div class="min-w-0"><p class="truncate text-sm font-bold tracking-tight text-slate-950">Abundance Zone</p><p class="text-xs text-slate-500">Platform administration</p></div>
+    <button class="btn btn-ghost btn-sm ml-auto lg:hidden" type="button" @click="sidebarOpen = false" aria-label="Close navigation">✕</button>
+  </div>
+  <nav class="flex-1 overflow-y-auto px-3 py-5" aria-label="Primary">
+    <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Workspace</p>
+    <div class="space-y-1">
+      {% for item in admin_navigation.primary %}
+      <a href="{{ item.url }}" class="az-nav-link" {% if item.active %}aria-current="page"{% endif %}>
+        <span class="az-icon h-8 w-8 rounded-lg" aria-hidden="true">{{ item.icon }}</span><span class="flex-1">{{ item.label }}</span>
+        {% if item.badge %}<span class="badge badge-sm badge-ghost">{{ item.badge }}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+    <div x-data="{ administrationOpen: true }" class="pt-7">
+      <button type="button" class="flex w-full items-center justify-between rounded-lg px-3 pb-2 text-left text-[10px] font-bold uppercase tracking-[.16em] text-slate-400 transition hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600" @click="administrationOpen = !administrationOpen" :aria-expanded="administrationOpen.toString()" aria-controls="administration-nav">
+        <span>Administration</span><span class="text-sm transition-transform duration-200" :class="administrationOpen ? '' : '-rotate-90'" aria-hidden="true">⌄</span>
+      </button>
+      <div id="administration-nav" class="space-y-1" x-show="administrationOpen" x-transition>
+        {% for item in admin_navigation.admin %}
+        <a href="{{ item.url }}" class="az-nav-link" {% if item.active %}aria-current="page"{% endif %}>
+          <span class="az-icon h-8 w-8 rounded-lg" aria-hidden="true">{{ item.icon }}</span><span class="flex-1">{{ item.label }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </nav>
+  <div class="border-t border-slate-100 p-3">
+    <div class="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+      <div class="avatar placeholder"><div class="w-9 rounded-full bg-emerald-100 text-xs font-bold text-emerald-800"><span>{{ request.user.get_short_name|default:request.user.username|slice:":2"|upper }}</span></div></div>
+      <div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold text-slate-900">{{ request.user.get_full_name|default:request.user.username }}</p><p class="truncate text-xs text-slate-500">Super Administrator</p></div>
+      <a href="{% url 'accounts:logout' %}" class="btn btn-ghost btn-xs" aria-label="Sign out" title="Sign out">↗</a>
+    </div>
+  </div>
+</aside>

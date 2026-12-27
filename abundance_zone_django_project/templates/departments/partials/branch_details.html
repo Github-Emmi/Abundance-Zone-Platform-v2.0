@@ -1,0 +1,18 @@
+<div id="branch-details" class="grid gap-5 sm:grid-cols-2">
+  <div>
+    <label class="label px-0 py-1" for="{{ form.leader_youth.id_for_label }}"><span class="label-text font-semibold text-slate-700">Department leader</span></label>
+    {{ form.leader_youth }}
+    {% for error in form.leader_youth.errors %}<p class="mt-1 text-xs font-semibold text-rose-600">{{ error }}</p>{% endfor %}
+    <p class="mt-1 text-xs text-slate-500">Only Youth members from the selected branch are available.</p>
+  </div>
+  <aside class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3" aria-live="polite">
+    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Branch coordinator</p>
+    {% if selected_branch and selected_branch.coordinator %}
+      <p class="mt-1 font-semibold text-slate-800">{{ selected_branch.coordinator.get_full_name|default:selected_branch.coordinator.username }}</p>
+    {% elif selected_branch %}
+      <p class="mt-1 text-sm text-slate-500">No coordinator assigned</p>
+    {% else %}
+      <p class="mt-1 text-sm text-slate-500">Select a branch to view its coordinator and Youth members.</p>
+    {% endif %}
+  </aside>
+</div>

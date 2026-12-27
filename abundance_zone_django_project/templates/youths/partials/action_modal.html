@@ -1,0 +1,19 @@
+<div id="youth-action-backdrop" class="youth-action-backdrop" hidden data-youth-action-dismiss></div>
+<section id="youth-action-modal" class="youth-action-modal" role="dialog" aria-modal="true" aria-labelledby="youth-action-title" aria-describedby="youth-action-description" hidden>
+  <div class="youth-action-glow" aria-hidden="true"></div>
+  <header class="youth-action-header">
+    <div class="min-w-0"><p id="record-action-eyebrow" class="youth-action-eyebrow">Record actions</p><h2 id="youth-action-title" class="truncate text-sm font-bold text-slate-950">Select a record</h2><p id="youth-action-description" class="mt-0.5 truncate text-xs text-slate-500">Choose an action for this record.</p></div>
+    <button type="button" class="youth-action-close" aria-label="Close record actions" data-youth-action-dismiss>×</button>
+  </header>
+  <nav class="youth-action-links" aria-label="Record actions">
+    <a id="youth-action-profile" href="#" class="youth-action-link"><span class="youth-action-icon">◉</span><span><strong id="record-action-profile-label">View profile</strong><small id="record-action-profile-help">Details and history</small></span><span class="ml-auto">→</span></a>
+    <a id="youth-action-edit" href="#" class="youth-action-link"><span class="youth-action-icon">✎</span><span><strong id="record-action-edit-label">Edit profile</strong><small id="record-action-edit-help">Update details and status</small></span><span class="ml-auto">→</span></a>
+    <a id="youth-action-admin" href="#" class="youth-action-link"><span class="youth-action-icon">↗</span><span><strong id="record-action-admin-label">Open Admin record</strong><small id="record-action-admin-help">Full Django Admin CRUD</small></span><span class="ml-auto">→</span></a>
+    <a id="record-action-extra" href="#" class="youth-action-link" hidden><span class="youth-action-icon">✓</span><span><strong id="record-action-extra-label">Related action</strong><small id="record-action-extra-help">Open related workflow</small></span><span class="ml-auto">→</span></a>
+  </nav>
+  <form id="youth-action-archive-form" method="post" action="#" class="youth-action-footer">
+    {% csrf_token %}
+    <button id="record-action-archive-button" type="submit" class="youth-action-archive" onclick="return confirm(document.getElementById('record-action-archive-confirm').value)"><span aria-hidden="true">▱</span> <span id="record-action-archive-label">Archive profile</span></button>
+    <input id="record-action-archive-confirm" type="hidden" value="Archive this youth profile? The profile and history will be retained.">
+  </form>
+</section>

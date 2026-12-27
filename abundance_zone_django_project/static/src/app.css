@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-canvas text-ink antialiased; }
+  h1, h2, h3, h4 { font-family: Manrope, ui-sans-serif, system-ui, sans-serif; }
+  [x-cloak] { display: none !important; }
+}
+
+@layer components {
+  .az-card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-soft; }
+  .az-nav-link { @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-950; }
+  .az-nav-link[aria-current="page"] { @apply bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100; }
+  .az-icon { @apply inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600; }
+  .az-toast-stack { @apply pointer-events-none fixed right-3 top-20 z-[90] flex w-[min(25rem,calc(100vw-1.5rem))] flex-col gap-2 sm:right-6 sm:top-24; }
+  .az-glass-toast { @apply pointer-events-auto relative flex min-h-16 items-center gap-3 overflow-hidden rounded-2xl border border-white/70 bg-white/75 px-3 py-3 text-sm text-slate-800 shadow-[0_16px_48px_rgba(15,23,42,.16)] backdrop-blur-2xl transition duration-200; }
+  .az-glass-toast.is-success { @apply border-emerald-100/80; }
+  .az-glass-toast.is-error { @apply border-rose-100/80; }
+  .az-toast-orb { @apply relative z-0 flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100/80; }
+  .az-toast-orb canvas { @apply absolute inset-0 h-full w-full; }
+  .az-toast-mark { @apply absolute left-5 z-[1] flex h-5 w-5 items-center justify-center rounded-full bg-white/90 text-xs font-bold text-brand-700 shadow-sm; }
+  .is-error .az-toast-mark { @apply text-rose-700; }
+  .az-toast-copy { @apply min-w-0 flex-1 leading-5; }
+  .az-toast-close { @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-lg leading-none text-slate-400 transition hover:bg-slate-900/5 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500; }
+  .ai-chat-fullscreen { @apply fixed inset-0 h-[100dvh] w-screen max-w-none rounded-none; isolation: isolate; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  @media (min-width: 640px) { .ai-chat-fullscreen { @apply inset-0 h-[100dvh] w-screen; } }
+  .az-glass-toast.is-leaving { @apply translate-x-3 scale-95 opacity-0; }
+  .youth-results-panel { @apply w-full; }
+  .youth-results-panel .table { @apply w-full; }
+  .department-selector-panel { @apply max-h-72 min-w-0 overflow-x-hidden overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/70 p-2; }
+  .department-choice-list { @apply grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3; }
+  .department-choice-list > div { @apply min-w-0; }
+  .department-choice-list label { @apply flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-transparent bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50/60; overflow-wrap: anywhere; }
+  .department-choice-list input[type="checkbox"] { @apply checkbox checkbox-sm shrink-0; }
+  .youth-action-backdrop { @apply fixed inset-0 z-[80] bg-slate-950/10 backdrop-blur-[1px]; }
+  .youth-action-modal { @apply fixed z-[81] overflow-hidden rounded-2xl border border-white/70 bg-white/75 p-3 shadow-[0_20px_65px_rgba(15,23,42,.24)] backdrop-blur-2xl; }
+  .youth-action-glow { @apply pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full bg-emerald-300/30 blur-2xl; }
+  .youth-action-header { @apply relative flex items-center justify-between gap-3 border-b border-white/70 px-2 pb-3; }
+  .youth-action-eyebrow { @apply text-[10px] font-bold uppercase tracking-[.14em] text-brand-700; }
+  .youth-action-close { @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-lg text-slate-400 transition hover:bg-slate-900/5 hover:text-slate-800; }
+  .youth-action-links { @apply relative mt-2 space-y-1; }
+  .youth-action-link { @apply flex items-center gap-3 rounded-xl px-2 py-2.5 text-slate-700 transition hover:bg-white/80 hover:text-slate-950; }
+  .youth-action-link[hidden] { display: none; }
+  .youth-action-link strong { @apply block text-xs font-semibold; }
+  .youth-action-link small { @apply mt-0.5 block text-[10px] text-slate-400; }
+  .youth-action-icon { @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/80 text-sm text-slate-600 shadow-sm; }
+  .youth-action-footer { @apply relative mt-2 border-t border-white/70 pt-2; }
+  .youth-action-archive { @apply flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-xs font-semibold text-rose-700 transition hover:bg-rose-50/80; }
+  .youth-modal-open { @apply overflow-hidden; }
+  .youth-action-modal { max-height: min(292px, calc(100dvh - 24px)); overflow-y: auto; }
+  .youth-results-panel .table tbody tr:last-child td { border-bottom-width: 0; }
+}

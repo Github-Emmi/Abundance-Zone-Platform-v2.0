@@ -1,0 +1,52 @@
+name: Django CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  django-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: abundance_zone_django_project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: abundance_zone_django_project/requirements/development.txt
+      - run: python -m pip install --upgrade pip
+      - run: pip install -r requirements/development.txt
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py migrate --noinput
+      - run: python manage.py check
+      - name: Run app-local Django tests
+        run: >-
+          python manage.py test
+          apps.accounts.tests apps.ai.tests apps.analytics.tests apps.attendance.tests
+          apps.branches.tests apps.departments.tests apps.events.tests apps.finance.tests
+          apps.notifications.tests apps.youths.tests --verbosity 1
+      - name: Run pytest integration tests
+        run: pytest -q
+
+  lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: abundance_zone_django_project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: abundance_zone_django_project/requirements/development.txt
+      - run: python -m pip install --upgrade pip
+      - run: pip install -r requirements/development.txt
+      - run: ruff check apps/api config/schema.py config/settings.py config/urls.py tests/test_api.py tests/test_events.py

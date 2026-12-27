@@ -1,0 +1,112 @@
+{% extends "base_admin.html" %}
+{% block title %}AI & Insights · Abundance Zone{% endblock %}
+{% block admin_content %}
+{% include "components/page_header.html" with page_title="AI & Insights" page_eyebrow="Intelligence workspace" page_description="Regional AI assistance, attendance risk, youth engagement, and department performance insights." %}
+
+<section class="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(340px,.65fr)]">
+  <article class="az-card p-5 sm:p-6">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-3"><span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-xl text-white shadow-sm">✦</span><div><h2 class="text-lg font-bold text-slate-950">Regional intelligence</h2><p class="mt-1 text-xs text-slate-500">Role-aware Super Admin insights</p></div></div>
+    </div>
+    <dl class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4"><dt class="text-xs font-medium text-slate-500">Branches</dt><dd class="mt-2 text-2xl font-bold text-slate-950">{{ branch_count }}</dd></div>
+      <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4"><dt class="text-xs font-medium text-slate-500">Youths</dt><dd class="mt-2 text-2xl font-bold text-slate-950">{{ total_youths }}</dd></div>
+      <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4"><dt class="text-xs font-medium text-slate-500">Attendance</dt><dd class="mt-2 text-2xl font-bold text-slate-950">{{ attendance_rate_60_days }}%</dd></div>
+      <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4"><dt class="text-xs font-medium text-slate-500">Active events</dt><dd class="mt-2 text-2xl font-bold text-slate-950">{{ active_events }}</dd></div>
+    </dl>
+    <div class="mt-5 rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50/80 to-indigo-50/60 p-5"><div class="flex items-center justify-between gap-3"><div class="flex items-center gap-2 text-xs font-bold uppercase tracking-[.14em] text-violet-700"><span>✦</span>Suggested intelligence</div><span class="badge badge-sm badge-ghost">{{ at_risk_count }} priorities</span></div><p class="mt-3 max-w-3xl text-sm leading-6 text-slate-700">Regional momentum is strongest around {{ top_branch }}. Review branch attendance, youth retention, overdue pledges, and department performance before assigning interventions.</p><div class="mt-4 grid gap-2 sm:grid-cols-3"><button type="button" class="rounded-xl border border-white/80 bg-white/70 px-3 py-3 text-left transition hover:border-violet-200 hover:bg-white" onclick="document.getElementById('ai-floating-message').value='Compare every branch by attendance, youth count, active events, and 60-day revenue. Recommend the first three interventions.'"><span class="block text-xs font-bold text-slate-900">Branch performance</span><span class="mt-1 block text-[11px] text-slate-500">Cross-branch ranking</span></button><button type="button" class="rounded-xl border border-white/80 bg-white/70 px-3 py-3 text-left transition hover:border-violet-200 hover:bg-white" onclick="document.getElementById('ai-floating-message').value='Summarize youth engagement and identify the highest-priority retention actions.'"><span class="block text-xs font-bold text-slate-900">Youth engagement</span><span class="mt-1 block text-[11px] text-slate-500">Retention priorities</span></button><button type="button" class="rounded-xl border border-white/80 bg-white/70 px-3 py-3 text-left transition hover:border-violet-200 hover:bg-white" onclick="document.getElementById('ai-floating-message').value='Explain the current attendance trends and give a 30-day ministry intervention plan.'"><span class="block text-xs font-bold text-slate-900">Attendance trends</span><span class="mt-1 block text-[11px] text-slate-500">30-day action plan</span></button></div></div>
+    <div class="mt-5 border-t border-slate-100 pt-5"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-bold text-slate-900">Branch comparison</h3><span class="text-[11px] text-slate-400">Last 60 days</span></div><div class="grid gap-2 sm:grid-cols-2">{% for branch in branch_rows %}<div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3"><div class="flex items-start justify-between gap-3"><div><p class="text-sm font-bold text-slate-900">{{ branch.branch }}</p><p class="mt-1 text-[11px] text-slate-400">{{ branch.youth_count }} youths · {{ branch.department_count }} departments</p></div><span class="text-sm font-bold text-brand-700">{{ branch.attendance_rate|floatformat:1 }}%</span></div><div class="mt-3 h-1.5 overflow-hidden rounded-full bg-white"><div class="h-full rounded-full bg-brand-500" style="width: {{ branch.attendance_rate }}%"></div></div><p class="mt-2 text-[11px] text-slate-500">{{ branch.event_count }} upcoming events · ₦{{ branch.revenue_60_days|floatformat:0 }} received</p></div>{% empty %}<p class="text-xs text-slate-400">No active branch records are available.</p>{% endfor %}</div></div>
+  </article>
+
+  <article class="az-card p-5 sm:p-6">
+    <div class="mb-4 flex items-start justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[.14em] text-brand-700">Regional outlook</p><h2 class="mt-1 text-lg font-bold text-slate-950">Youth growth forecast</h2></div><span class="badge badge-ghost badge-sm">Next month</span></div>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p class="text-xs font-medium text-slate-500">Projected registrations</p><p class="mt-1 text-4xl font-bold tracking-tight text-slate-950">{{ growth_forecast.forecast }}</p><p class="mt-1 text-sm font-semibold text-slate-700">new youth expected</p></div><div class="flex flex-wrap gap-x-4 gap-y-2 pb-1 text-xs font-medium text-slate-600"><span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-700"></span>Recorded</span><span class="inline-flex items-center gap-2"><span class="w-5 border-t-2 border-dashed border-orange-700"></span>Forecast</span></div></div>
+    {{ growth_forecast|json_script:"growth-forecast-data" }}
+    <div id="growth-forecast-canvas" class="mt-4 h-44 w-full overflow-hidden rounded-xl border border-slate-100 bg-slate-50/70 sm:h-48" role="img" aria-label="Line chart showing recorded youth registrations over the past six months and the next-month forecast"></div>
+    <div class="mt-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wide text-slate-400"><span>Recent history · 6 months</span><span>Next-month outlook</span></div>
+    <div class="mt-6 border-t border-slate-100 pt-5"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-bold text-slate-900">Analytics narrative</h3><button hx-post="{% url 'ai:insights' %}" hx-target="#narrative-output" hx-swap="innerHTML" hx-indicator="#narrative-loading" class="btn btn-outline btn-xs rounded-lg">Generate</button></div><div id="narrative-loading" class="htmx-indicator mb-3 text-xs font-semibold text-violet-700">AI is generating the regional summary…</div><details class="group rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3"><summary class="cursor-pointer list-none text-xs font-bold text-slate-700">Read analytics narrative<span class="float-right text-slate-400 transition group-open:rotate-180">⌄</span></summary><div id="narrative-output" class="mt-3 border-t border-slate-200/70 pt-3 text-sm leading-6 text-slate-600">{% if narrative %}{{ narrative.content|linebreaksbr }}{% else %}<p class="text-xs text-slate-400">No saved regional narrative yet.</p>{% endif %}</div></details></div>
+  </article>
+</section>
+
+<section class="mt-5 grid gap-5 xl:grid-cols-2">
+  <article class="az-card p-5 sm:p-6">
+    <div class="mb-5 flex items-start justify-between gap-3"><div><h2 class="font-bold text-slate-950">Youth engagement & risk</h2><p class="mt-1 text-xs text-slate-500">Attendance-based intervention priorities</p></div><div class="flex gap-2"><span class="badge badge-error badge-sm">{{ critical_risk_count }} critical</span><span class="badge badge-warning badge-sm">{{ high_risk_count }} high</span></div></div>
+    <div class="overflow-x-auto"><table class="table table-sm"><thead><tr><th>Youth</th><th>Engagement</th><th>Risk</th><th></th></tr></thead><tbody>{% for row in at_risk_youths %}<tr><td class="font-semibold">{{ row.youth_name }}</td><td>{{ row.engagement_score }}</td><td><span class="badge badge-sm {% if row.risk_level == 'critical' %}badge-error{% elif row.risk_level == 'high' %}badge-warning{% else %}badge-ghost{% endif %}">{{ row.risk_level }}</span></td><td><button hx-post="{% url 'ai:predict_risk' row.youth_id %}" hx-target="#risk-detail-{{ row.youth_id }}" hx-swap="innerHTML" class="btn btn-ghost btn-xs">Analyze</button><div id="risk-detail-{{ row.youth_id }}"></div></td></tr>{% empty %}<tr><td colspan="4" class="py-8 text-center text-slate-500">No at-risk youth records match the current data.</td></tr>{% endfor %}</tbody></table></div>
+  </article>
+
+  <article class="az-card p-5 sm:p-6">
+    <div class="mb-5 flex items-start justify-between gap-3"><div><h2 class="font-bold text-slate-950">Department performance</h2><p class="mt-1 text-xs text-slate-500">Ranked by active youth, attendance, events and leadership coverage</p></div><span class="badge badge-ghost badge-sm">Top 5</span></div>
+    <div class="space-y-3">{% for department in department_scores %}<div class="rounded-xl border border-slate-100 bg-slate-50/60 p-3"><div class="flex items-center gap-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {% if department.rank == 1 %}bg-emerald-100 text-emerald-800{% else %}bg-slate-100 text-slate-600{% endif %} text-xs font-bold">{{ department.rank }}</span><div class="min-w-0 flex-1"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="truncate text-sm font-semibold text-slate-900">{{ department.name }}</p><p class="mt-0.5 truncate text-[11px] text-slate-400">{{ department.branch_name }}</p></div><span class="text-sm font-bold text-brand-700">{{ department.performance_score|floatformat:1 }}%</span></div><progress class="progress progress-success mt-2 h-1.5 w-full" value="{{ department.performance_score|floatformat:0 }}" max="100"></progress><div class="mt-2 flex flex-wrap gap-3 text-[10px] text-slate-500"><span>{{ department.member_growth|floatformat:0 }} youths</span><span>{{ department.attendance_rate|floatformat:1 }}% attendance</span><span>{{ department.activity_count|floatformat:0 }} events</span></div></div></div></div>{% empty %}<p class="py-8 text-center text-sm text-slate-500">Department records will produce a performance ranking when data is available.</p>{% endfor %}</div>
+  </article>
+</section>
+{% endblock %}
+
+{% block admin_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var host = document.getElementById('growth-forecast-canvas');
+    var dataHost = document.getElementById('growth-forecast-data');
+    if (!host || !dataHost || typeof window.p5 !== 'function') return;
+    var forecastData = JSON.parse(dataHost.textContent || '{}');
+    new window.p5(function (p) {
+      var history = forecastData.history || [];
+      var actualValues = history.map(function (item) { return item.count; });
+      var values = actualValues.concat([forecastData.forecast || 0]);
+      p.setup = function () {
+        var canvas = p.createCanvas(host.clientWidth || 320, host.clientHeight || 176);
+        canvas.parent(host);
+        p.pixelDensity(1);
+        p.noLoop();
+      };
+      p.draw = function () {
+        p.clear();
+        var chartLeft = 34;
+        var chartRight = p.width - 12;
+        var chartTop = 12;
+        var chartBottom = p.height - 12;
+        var maxValue = Math.max.apply(null, values.concat([1]));
+        var chartX = function (index) { return chartLeft + index * (chartRight - chartLeft) / Math.max(values.length - 1, 1); };
+        var chartY = function (value) { return chartBottom - value / maxValue * (chartBottom - chartTop); };
+
+        p.strokeWeight(1);
+        p.textSize(10);
+        p.textAlign(p.RIGHT, p.CENTER);
+        [0, maxValue / 2, maxValue].forEach(function (tick) {
+          var y = chartY(tick);
+          p.stroke('#e2e8f0');
+          p.line(chartLeft, y, chartRight, y);
+          p.noStroke();
+          p.fill('#94a3b8');
+          p.text(String(Math.round(tick)), chartLeft - 7, y);
+        });
+
+        p.noFill();
+        p.stroke('#047857');
+        p.strokeWeight(2.5);
+        p.beginShape();
+        actualValues.forEach(function (value, index) {
+          p.vertex(chartX(index), chartY(value));
+        });
+        p.endShape();
+
+        p.drawingContext.setLineDash([5, 5]);
+        p.stroke('#c2410c');
+        p.line(chartX(actualValues.length - 1), chartY(actualValues[actualValues.length - 1] || 0), chartX(values.length - 1), chartY(values[values.length - 1]));
+        p.drawingContext.setLineDash([]);
+
+        p.noStroke();
+        actualValues.forEach(function (value, index) {
+          p.fill('#047857');
+          p.circle(chartX(index), chartY(value), 6);
+        });
+        p.fill('#c2410c');
+        p.circle(chartX(values.length - 1), chartY(values[values.length - 1]), 8);
+      };
+      p.windowResized = function () {
+        p.resizeCanvas(host.clientWidth || 320, host.clientHeight || 176);
+        p.redraw();
+      };
+    });
+  });
+</script>
+{% endblock %}

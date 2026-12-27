@@ -1,0 +1,56 @@
+<div id="ai-floating-chat" class="pointer-events-none fixed inset-0 z-[70]" x-data="{ open: false, tab: 'chat', fullscreen: false, chatFromHistory: false }" x-init="$watch('fullscreen', value => document.body.classList.toggle('overflow-hidden', value))" @keydown.escape.window="fullscreen ? fullscreen = false : open = false">
+  <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-3 scale-95 opacity-0" x-transition:enter-end="translate-y-0 scale-100 opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-y-0 scale-100 opacity-100" x-transition:leave-end="translate-y-3 scale-95 opacity-0"
+  :class="fullscreen ? 'ai-chat-fullscreen' : 'inset-x-3 bottom-[5.25rem] top-[max(env(safe-area-inset-top),1rem)] rounded-[24px] sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[min(620px,calc(100dvh-8rem))] sm:w-[410px]'"
+  class="pointer-events-auto fixed flex flex-col overflow-hidden border border-white/60 bg-white/80 shadow-[0_24px_70px_rgba(15,23,42,.22)] backdrop-blur-xl" x-cloak>
+    <header class="flex h-[72px] shrink-0 items-center justify-between border-b border-white/70 bg-white/60 px-4 backdrop-blur-xl">
+      <div class="flex min-w-0 flex-1 items-center gap-3">
+        <div class="relative flex h-10 w-10 shrink-0 items-center justify-center"><div id="p5-ai-orb" class="absolute inset-0 overflow-hidden rounded-full"></div><span class="relative text-sm font-bold text-white">✦</span></div>
+        <div class="min-w-0"><h2 class="truncate text-sm font-bold text-slate-950 sm:text-base">Regional AI Assistant</h2><p class="truncate text-[10px] text-slate-500 sm:text-[11px]">Role-aware Super Admin intelligence</p></div>
+      </div>
+      <div class="ml-2 flex shrink-0 items-center gap-1">
+        <button type="button" class="btn btn-circle btn-ghost btn-sm" @click="fullscreen = !fullscreen" :aria-label="fullscreen ? 'Exit full screen chat' : 'Open full screen chat'" :aria-pressed="fullscreen.toString()" :title="fullscreen ? 'Exit full screen' : 'Full screen'">
+          <svg x-show="!fullscreen" aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+          <svg x-show="fullscreen" aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h5V3M21 8h-5V3M3 16h5v5M21 16h-5v5"/></svg>
+        </button>
+        <button type="button" class="btn btn-circle btn-ghost btn-sm" @click="fullscreen = false; open = false" aria-label="Close AI assistant">✕</button>
+      </div>
+    </header>
+
+    <nav class="grid shrink-0 grid-cols-2 border-b border-slate-200/60 bg-white/40 px-3 py-2" aria-label="AI assistant tabs">
+      <button type="button" class="rounded-xl px-3 py-2 text-sm font-semibold transition" :class="tab === 'chat' ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-500'" @click="if (chatFromHistory) { chatFromHistory = false; document.getElementById('ai-floating-conversation-id').value = ''; document.getElementById('ai-floating-messages').replaceChildren(document.getElementById('ai-welcome-message').cloneNode(true)); } tab = 'chat'">Chat</button>
+      <button type="button" class="rounded-xl px-3 py-2 text-sm font-semibold transition" :class="tab === 'history' ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-500'" hx-get="{% url 'ai:history' %}" hx-target="#ai-history-list" hx-swap="outerHTML" @click="tab = 'history'">History</button>
+    </nav>
+
+    <div x-show="tab === 'chat'" class="flex min-h-0 flex-1 flex-col">
+      <div id="ai-floating-messages" class="flex-1 space-y-4 overflow-y-auto px-4 py-5" aria-live="polite">
+        <div id="ai-welcome-message" class="flex gap-2.5">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-[11px] font-bold text-violet-700">AI</span>
+          <div class="max-w-[84%] rounded-2xl rounded-tl-md border border-white/80 bg-white/90 px-3.5 py-3 text-sm leading-6 text-slate-700 shadow-sm">Welcome. I can help compare branches, review attendance and youth engagement, explain regional trends, and recommend practical next steps.</div>
+        </div>
+      </div>
+      <div class="shrink-0 border-t border-slate-200/60 bg-white/50 p-3">
+        <div class="mb-2 flex gap-2 overflow-x-auto pb-1">
+          <button type="button" class="btn btn-outline btn-xs shrink-0 rounded-full bg-white/70" onclick="document.getElementById('ai-floating-message').value='Which branches need immediate attention?'">Branch attention</button>
+          <button type="button" class="btn btn-outline btn-xs shrink-0 rounded-full bg-white/70" onclick="document.getElementById('ai-floating-message').value='Summarize attendance trends and give recommendations.'">Attendance</button>
+        </div>
+        <form hx-post="{% url 'ai:chat' %}" hx-target="#ai-floating-messages" hx-swap="beforeend" hx-on::before-request="const box=document.getElementById('ai-floating-messages'); box.insertAdjacentHTML('beforeend','<div id=&quot;ai-thinking&quot; class=&quot;flex gap-2.5&quot; aria-live=&quot;polite&quot;><span class=&quot;flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-[11px] font-bold text-violet-700&quot;>AI</span><div class=&quot;rounded-2xl rounded-tl-md border border-white/80 bg-white/90 px-3.5 py-3 text-sm leading-6 text-slate-700 shadow-sm&quot;>AI is thinking…</div></div>'); box.scrollTop=box.scrollHeight; this.setAttribute('aria-busy','true'); this.querySelector('button[type=&quot;submit&quot;]').disabled=true" hx-on::after-request="const indicator=document.getElementById('ai-thinking'); if(indicator){indicator.remove()} this.removeAttribute('aria-busy'); const submit=this.querySelector('button[type=&quot;submit&quot;]'); submit.disabled=false; if(event.detail.successful){this.querySelector('textarea').value=''; const box=document.getElementById('ai-floating-messages'); box.scrollTop=box.scrollHeight}" class="flex items-end gap-2">
+          {% csrf_token %}
+          <input id="ai-floating-conversation-id" type="hidden" name="conversation_id" value="">
+          <input type="hidden" name="floating" value="true">
+          <label class="sr-only" for="ai-floating-message">Ask the regional AI assistant</label>
+          <textarea id="ai-floating-message" name="message" maxlength="2000" rows="3" class="textarea textarea-bordered h-[78px] min-h-[78px] flex-1 resize-none rounded-xl bg-white/80 py-3 leading-6" placeholder="Ask about branches, youth or finance…" required></textarea>
+          <button type="submit" class="btn btn-primary h-11 min-h-11 rounded-xl px-3" aria-label="Send message">→</button>
+        </form>
+      </div>
+    </div>
+
+    <div x-show="tab === 'history'" class="min-h-0 flex-1 overflow-y-auto bg-slate-50/30 p-3" x-cloak>
+      <div id="ai-history-list" class="space-y-2"><p class="py-8 text-center text-sm text-slate-400">Choose History to load your saved conversations.</p></div>
+    </div>
+  </div>
+
+  <button type="button" x-show="!fullscreen" @click="open = !open" class="pointer-events-auto fixed bottom-4 right-4 block h-14 w-14 overflow-hidden rounded-full border border-white/70 bg-slate-950 shadow-[0_12px_35px_rgba(15,23,42,.28)] backdrop-blur-xl sm:bottom-6 sm:right-6 sm:h-16 sm:w-16" aria-label="Open AI assistant" :aria-expanded="open.toString()">
+    <div id="p5-ai-float-canvas" class="absolute inset-0 h-full w-full"></div>
+    <span class="relative flex h-full items-center justify-center text-xl text-white drop-shadow-sm">✦</span>
+  </button>
+</div>

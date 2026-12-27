@@ -1,0 +1,35 @@
+{% extends "base_admin.html" %}
+{% load static %}
+{% block title %}Analytics · Abundance Zone{% endblock %}
+{% block admin_head %}<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>{% endblock %}
+{% block admin_content %}
+<header class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+  <div><p class="text-xs font-bold uppercase tracking-[.15em] text-brand-700">{{ page_eyebrow }}</p><h1 class="mt-1 text-2xl font-bold text-slate-950">Analytics command center</h1><p class="mt-1 max-w-2xl text-sm text-slate-500">{{ page_description }}</p></div>
+  <div class="flex flex-wrap gap-2">
+    <a href="/admin/analytics/metricsnapshot/" class="btn btn-primary btn-sm rounded-xl">Open analytics</a>
+    <a href="{% url 'analytics:export_csv' %}" class="btn btn-outline btn-sm rounded-xl">Export CSV</a>
+    <button type="button" hx-post="{% url 'analytics:refresh' %}?days={{ report_days }}" hx-target="#dashboard-data" hx-swap="innerHTML" hx-headers='{"X-CSRFToken":"{{ csrf_token }}"}' class="btn btn-outline btn-sm rounded-xl">Refresh</button>
+  </div>
+</header>
+
+<section class="az-card mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+  <div><p class="text-sm font-bold text-slate-900">Reporting window</p><p class="mt-1 text-xs text-slate-400">Live platform metrics updated directly from operational records.</p></div>
+  <form method="get" class="flex flex-wrap gap-2">
+    <label class="sr-only" for="analytics-days">Attendance period</label>
+    <select id="analytics-days" name="days" class="select select-bordered select-sm rounded-xl bg-white"><option value="30" {% if report_days == 30 %}selected{% endif %}>Last 30 days</option><option value="60" {% if report_days == 60 %}selected{% endif %}>Last 60 days</option><option value="90" {% if report_days == 90 %}selected{% endif %}>Last 90 days</option></select>
+    <label class="sr-only" for="analytics-months">Youth trend period</label>
+    <select id="analytics-months" name="months" class="select select-bordered select-sm rounded-xl bg-white"><option value="6" {% if report_months == 6 %}selected{% endif %}>6 months</option><option value="12" {% if report_months == 12 %}selected{% endif %}>12 months</option></select>
+    <button type="submit" class="btn btn-outline btn-sm rounded-xl">Apply</button>
+  </form>
+</section>
+
+<div id="dashboard-data">
+  {% include "dashboards/partials/super_admin_metrics.html" %}
+</div>
+
+<section class="mt-5 az-card overflow-hidden">
+  <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><div><h2 class="font-bold text-slate-950">Captured analytics</h2><p class="mt-1 text-xs text-slate-400">Stored metric snapshots and report dimensions</p></div><a href="/admin/analytics/metricsnapshot/add/" class="btn btn-ghost btn-xs rounded-lg">Add snapshot</a></div>
+  <div class="overflow-x-auto"><table class="table table-sm"><thead><tr><th>Metric</th><th>Value</th><th>Dimensions</th><th>Captured</th></tr></thead><tbody>{% for snapshot in metric_snapshots %}<tr><td class="font-semibold">{{ snapshot.name }}</td><td>{{ snapshot.value|floatformat:4 }}</td><td><div class="max-w-md truncate text-xs text-slate-500">{{ snapshot.dimensions|safe }}</div></td><td class="whitespace-nowrap text-slate-500">{{ snapshot.captured_at|date:"M j, Y" }}</td></tr>{% empty %}<tr><td colspan="4" class="py-10 text-center text-slate-400">No metric snapshots have been captured.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}
+{% block admin_scripts %}<script defer src="{% static 'js/admin-dashboard.js' %}"></script>{% endblock %}

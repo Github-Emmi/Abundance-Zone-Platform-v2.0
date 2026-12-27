@@ -1,0 +1,4 @@
+<div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div><p class="mb-1 text-xs font-bold uppercase tracking-[.16em] text-brand-700">{{ page_eyebrow|default:"Administration" }}</p><h1 class="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{{ page_title }}</h1>{% if page_description %}<p class="mt-2 max-w-2xl text-sm text-slate-500">{{ page_description }}</p>{% endif %}</div>
+  {% if page_actions %}<div class="flex flex-wrap items-center gap-2">{% for action in page_actions %}<a class="btn {% if action.primary %}btn-primary{% else %}btn-outline{% endif %} btn-sm rounded-xl" href="{{ action.url }}">{{ action.label }}</a>{% endfor %}</div>{% endif %}
+</div>

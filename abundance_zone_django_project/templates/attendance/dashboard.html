@@ -1,0 +1,20 @@
+{% extends "base_admin.html" %}
+{% load static %}
+{% block title %}Attendance Management · Abundance Zone{% endblock %}
+{% block admin_head %}<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>{% endblock %}
+{% block admin_content %}
+<header class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <p class="text-xs font-bold uppercase tracking-[.14em] text-brand-700">Participation and check-ins</p>
+    <h1 class="mt-1 text-2xl font-bold text-slate-950">Attendance Management</h1>
+    <p class="mt-1 text-sm text-slate-500">Review, correct, and export attendance across all events and branches.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="{{ admin_attendance_url }}" class="btn btn-outline btn-sm rounded-xl">Open attendance records</a>
+    <a href="{% url 'accounts:attendance_bulk_record' %}" class="btn btn-outline btn-sm rounded-xl"><span aria-hidden="true">☷</span> Bulk record</a>
+    <a href="{{ create_attendance_url }}" class="btn btn-primary btn-sm rounded-xl"><span aria-hidden="true">＋</span> Record attendance</a>
+  </div>
+</header>
+{% include "attendance/partials/dashboard_content.html" %}
+{% endblock %}
+{% block admin_scripts %}<script src="{% static 'js/attendance-dashboard.js' %}" defer></script>{% endblock %}

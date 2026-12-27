@@ -1,0 +1,5 @@
+{% extends "base_admin.html" %}
+{% block title %}Delete payment · Finance{% endblock %}
+{% block admin_content %}
+<section class="az-card mx-auto max-w-xl p-6 sm:p-8"><p class="text-xs font-bold uppercase tracking-[.15em] text-rose-600">Confirm deletion</p><h1 class="mt-2 text-xl font-bold text-slate-950">Delete this payment?</h1><p class="mt-3 text-sm leading-6 text-slate-500">This removes ₦{{ object.amount|floatformat:2 }} from the ledger and recalculates its pledge balance.</p><form method="post" class="mt-6 flex justify-end gap-2">{% csrf_token %}<a href="{% url 'accounts:finance_payments' %}" class="btn btn-ghost btn-sm rounded-xl">Cancel</a><button type="submit" class="btn btn-error btn-sm rounded-xl">Delete payment</button></form></section>
+{% endblock %}

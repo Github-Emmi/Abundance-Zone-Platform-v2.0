@@ -1,0 +1,76 @@
+<div class="grid gap-5 xl:grid-cols-[minmax(18rem,.75fr)_minmax(25rem,1.25fr)]">
+  <section class="az-card h-fit p-4 sm:p-5">
+    <p class="text-xs font-bold uppercase tracking-[.12em] text-brand-700">Attendance scope</p>
+    <h2 class="mt-1 font-bold text-slate-950">Individual record</h2>
+    {% if existing_individual_record %}<div class="az-glass-toast is-error mb-4" role="status" data-glass-toast><span class="az-toast-orb" data-toast-orb aria-hidden="true"></span><span class="az-toast-mark text-rose-700" aria-hidden="true">!</span><span class="az-toast-copy">Attendance has already been recorded for this youth and event.<br><a class="font-semibold text-brand-700 underline" href="{% url 'accounts:attendance_edit' existing_individual_record.pk %}">Edit the existing individual record</a></span><button type="button" class="az-toast-close" data-toast-close aria-label="Dismiss notification">×</button></div>{% endif %}
+    <form method="post" class="mt-4 space-y-4">{% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-error text-sm">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+      <div class="form-control">
+        <label for="{{ field.id_for_label }}" class="label pb-1"><span class="label-text text-xs font-semibold text-slate-600">{{ field.label }}</span></label>
+        {{ field }}
+        {% if field.help_text %}<p class="mt-1 text-[11px] text-slate-400">{{ field.help_text }}</p>{% endif %}
+        {% for error in field.errors %}<p class="mt-1 text-xs text-rose-700">{{ error }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+      <div class="flex justify-end gap-2 border-t border-slate-100 pt-4"><a href="{% url 'accounts:admin_attendance' %}" class="btn btn-ghost btn-sm rounded-xl">Cancel</a><button type="submit" class="btn btn-primary btn-sm rounded-xl">Save attendance</button></div>
+    </form>
+  </section>
+
+  {% if not record %}
+  <section class="az-card overflow-hidden" aria-labelledby="bulk-roster-heading">
+    <div id="attendance-record-scope" class="grid gap-3 border-b border-slate-100 bg-slate-50/60 p-4 sm:grid-cols-2">
+      <label class="form-control">
+        <span class="label-text mb-1 text-xs font-semibold text-slate-500">Branch</span>
+        <select name="branch" class="select select-bordered select-sm rounded-xl bg-white" hx-get="{% url 'accounts:attendance_create' %}" hx-target="#attendance-record-workflow" hx-swap="innerHTML" hx-push-url="true" hx-include="[name='branch'], [name='event']">
+          <option value="all" {% if branch_scope == 'all' %}selected{% endif %}>All branches</option>
+          {% for value,name in branch_options %}{% if value != 'all' %}<option value="{{ value }}" {% if branch_scope == value|stringformat:'s' %}selected{% endif %}>{{ name }}</option>{% endif %}{% endfor %}
+        </select>
+      </label>
+      <label class="form-control">
+        <span class="label-text mb-1 text-xs font-semibold text-slate-500">Event</span>
+        <select name="event" class="select select-bordered select-sm rounded-xl bg-white" hx-get="{% url 'accounts:attendance_create' %}" hx-target="#attendance-record-workflow" hx-swap="innerHTML" hx-push-url="true" hx-include="[name='branch'], [name='event']">
+          <option value="">Choose an event</option>
+          {% for item in available_events %}<option value="{{ item.pk }}" {% if selected_event and selected_event.pk == item.pk %}selected{% endif %}>{{ item.title }} · {% if item.is_regional %}Regional{% else %}{{ item.branch.name }}{% endif %} · {{ item.starts_at|date:'M j, Y' }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="form-control sm:col-span-2">
+        <span class="label-text mb-1 text-xs font-semibold text-slate-500">Search youth</span>
+        <input name="q" type="search" value="{{ search }}" placeholder="Name, username, or email" class="input input-bordered input-sm rounded-xl bg-white" hx-get="{% url 'accounts:attendance_create' %}" hx-target="#attendance-record-workflow" hx-swap="innerHTML" hx-trigger="keyup changed delay:350ms" hx-include="[name='branch'], [name='event'], [name='q']" hx-push-url="true">
+      </label>
+    </div>
+
+    {% if selected_event %}
+    <form method="post" class="block">{% csrf_token %}
+      <input type="hidden" name="branch" value="{{ branch_scope }}">
+      <input type="hidden" name="event" value="{{ selected_event.pk }}">
+      <header class="flex flex-col gap-3 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-5">
+        <div><h2 id="bulk-roster-heading" class="font-bold text-slate-950">Bulk attendance roster</h2><p class="mt-1 text-xs text-slate-500">{{ selected_event.title }} · {{ roster|length }} eligible youth shown</p></div>
+        <label class="form-control"><span class="label-text mb-1 text-xs font-semibold text-slate-500">Method for selected youth</span><input name="method" value="manual" class="input input-bordered input-sm rounded-xl bg-white"></label>
+      </header>
+      <div class="grid gap-3 border-b border-slate-100 p-4 sm:grid-cols-2">
+        <label class="form-control"><span class="label-text mb-1 text-xs font-semibold text-slate-500">Shared check-in date and time</span><input name="checked_in_at" type="datetime-local" class="input input-bordered input-sm rounded-xl bg-white"></label>
+        <label class="form-control"><span class="label-text mb-1 text-xs font-semibold text-slate-500">Shared check-out date and time</span><input name="checked_out_at" type="datetime-local" class="input input-bordered input-sm rounded-xl bg-white"></label>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-5">
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" class="checkbox checkbox-xs" data-bulk-youth-select-all>Select all shown</label>
+        <span class="text-xs text-slate-400" data-bulk-youth-count>0 selected</span>
+      </div>
+      <div class="divide-y divide-slate-100 max-h-[480px] overflow-y-auto">
+        {% for youth in roster %}
+        <article class="grid gap-3 px-4 py-3 sm:grid-cols-[minmax(12rem,1fr)_minmax(10rem,13rem)] sm:items-center sm:px-5">
+          <label class="flex min-w-0 items-center gap-3">
+            <input type="checkbox" class="checkbox checkbox-sm" name="bulk_user" value="{{ youth.user_id }}" data-bulk-youth>
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-xs font-bold text-emerald-800" aria-hidden="true">{{ youth.user.first_name|first|default:youth.user.username|first|upper }}</span>
+            <span class="min-w-0"><span class="block truncate text-sm font-semibold text-slate-900">{{ youth.user.get_full_name|default:youth.user.username }}</span><span class="block truncate text-xs text-slate-500">{{ youth.branch.name }} · {{ youth.department.name }}</span></span>
+          </label>
+          <label class="form-control"><span class="label-text mb-1 text-[10px] font-semibold text-slate-500 sm:sr-only">Status</span><select name="attendance_status_{{ youth.user_id }}" class="select select-bordered select-sm w-full rounded-xl bg-white">{% for value,label in bulk_statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+        </article>
+        {% empty %}{% if existing_bulk_count %}<div class="px-5 py-10 text-center"><span class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-700" aria-hidden="true">✓</span><p class="mt-3 font-semibold text-slate-900">Bulk attendance has already been recorded</p><p class="mt-1 text-sm text-slate-500">All eligible youth for this branch and event already have attendance records.</p>{% if bulk_edit_url %}<a href="{{ bulk_edit_url }}" class="btn btn-primary btn-sm mt-4 rounded-xl">Edit bulk attendance records</a>{% endif %}</div>{% else %}<div class="px-5 py-10 text-center"><p class="font-semibold text-slate-900">No eligible youth found</p><p class="mt-1 text-sm text-slate-500">Adjust the branch, event, or search scope.</p></div>{% endif %}{% endfor %}
+      </div>
+      {% if roster %}<footer class="flex justify-end border-t border-slate-100 px-4 py-4 sm:px-5"><button type="submit" class="btn btn-primary btn-sm rounded-xl" data-bulk-save disabled>Save bulk attendance</button></footer>{% endif %}
+    </form>
+    {% else %}<div class="px-5 py-10 text-center"><p class="font-semibold text-slate-900">Choose an event to load its roster</p><p class="mt-1 text-sm text-slate-500">Branch and regional events are filtered by the selected branch scope.</p></div>{% endif %}
+  </section>
+  {% endif %}
+</div>

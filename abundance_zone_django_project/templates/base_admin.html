@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ page_title|default:"Administration" }} · Abundance Zone{% endblock %}
+{% block head %}
+  {% block admin_head %}{% endblock %}
+{% endblock %}
+{% block content %}
+<div class="flex min-h-screen bg-canvas font-sans" x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
+  <div class="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[1px] lg:hidden" x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" x-cloak></div>
+  {% include "components/sidebar.html" %}
+  <div class="flex min-h-screen min-w-0 flex-1 flex-col">
+    {% include "components/header.html" %}
+    <main id="main-content" class="flex-1 px-4 py-6 sm:px-6 xl:px-8" tabindex="-1">
+      <div class="mx-auto w-full max-w-[1600px]">
+        {% include "components/messages.html" %}
+        {% block admin_content %}{% endblock %}
+      </div>
+    </main>
+    {% include "components/footer.html" %}
+  </div>
+</div>
+{% if user.is_authenticated and user.is_superuser or user.is_authenticated and user.role == 'SUPER_ADMIN' %}
+  {% include "components/ai_floating_chat.html" %}
+{% endif %}
+<form id="global-csrf-token" class="hidden" aria-hidden="true">{% csrf_token %}</form>
+{% endblock %}
+{% block scripts %}
+  <script>
+    document.body.addEventListener('htmx:configRequest', function (event) {
+      const method = (event.detail.verb || 'get').toUpperCase();
+      if (['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method)) return;
+      const token = document.querySelector('#global-csrf-token input[name="csrfmiddlewaretoken"]')?.value;
+      if (token) event.detail.headers['X-CSRFToken'] = token;
+    });
+  </script>
+  <script src="{% static 'vendor/p5.min.js' %}"></script>
+  <script src="{% static 'js/admin-glass-ui.js' %}"></script>
+  <script src="{% static 'js/ai-floating.js' %}"></script>
+  {% block admin_scripts %}{% endblock %}
+{% endblock %}

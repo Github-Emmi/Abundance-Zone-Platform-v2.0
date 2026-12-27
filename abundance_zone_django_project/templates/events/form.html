@@ -1,0 +1,29 @@
+{% extends "base_admin.html" %}
+{% load static %}
+{% block title %}{{ page_title }} · Events{% endblock %}
+{% block admin_content %}
+{% include "components/page_header.html" with page_title=page_title page_eyebrow=page_eyebrow page_description=page_description %}
+<form method="post" class="az-card mx-auto max-w-5xl p-5 sm:p-7">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error mb-5">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {% for field in form %}
+    {% if field.name == 'departments' %}
+      {% include "events/partials/department_selector.html" with department_field=field %}
+    {% elif field.name == 'is_regional' %}
+      <div class="form-control rounded-xl border border-emerald-100 bg-emerald-50/50 p-3" data-event-regional-control>
+        <label for="id_is_regional" class="flex cursor-not-allowed items-start gap-3"><input id="id_is_regional" type="checkbox" class="checkbox checkbox-sm mt-0.5" data-regional-toggle disabled {% if form.is_regional.value %}checked{% endif %}><span><span class="block text-sm font-semibold text-slate-800">{{ field.label }}</span><span class="mt-1 block text-xs leading-5 text-slate-500">{{ field.help_text }}</span></span></label>
+        <input type="hidden" name="is_regional" value="on" data-regional-hidden {% if not form.is_regional.value %}disabled{% endif %}>
+        {% for error in field.errors %}<p class="mt-1 text-xs text-rose-700">{{ error }}</p>{% endfor %}
+      </div>
+    {% else %}
+      <div class="form-control min-w-0 {% if field.name == 'description' or field.name == 'target_roles' %}sm:col-span-2 lg:col-span-3{% endif %}" {% if field.name == 'branch' %}data-event-branch-control{% endif %}>
+        {% if field.field.widget.input_type == 'checkbox' %}<label class="label cursor-pointer justify-start gap-3"><span class="label-text text-sm font-medium">{{ field.label }}</span>{{ field }}</label>{% else %}<label for="{{ field.id_for_label }}" class="label pb-1"><span class="label-text text-xs font-semibold text-slate-600">{{ field.label }}{% if field.field.required %} <span class="text-rose-600">*</span>{% endif %}{% if field.name == 'capacity' %}<span class="ml-1 text-[10px] font-semibold text-rose-700" data-capacity-required-note hidden>Required for completed events</span>{% endif %}</span></label>{{ field }}{% endif %}
+        {% if field.help_text %}<p class="mt-1 text-[11px] leading-5 text-slate-500">{{ field.help_text }}</p>{% endif %}{% for error in field.errors %}<p class="mt-1 text-xs text-rose-700">{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+  {% endfor %}
+  </div>
+  <div class="mt-8 flex justify-end gap-2 border-t border-slate-100 pt-5"><a href="{% if event %}{% url 'events:detail' event.pk %}{% else %}{% url 'events:list' %}{% endif %}" class="btn btn-ghost btn-sm rounded-xl">Cancel</a><button type="submit" class="btn btn-primary btn-sm rounded-xl">Save event</button></div>
+</form>
+{% endblock %}
+{% block admin_scripts %}<script src="{% static 'js/event-dashboard.js' %}" defer></script>{% endblock admin_scripts %}

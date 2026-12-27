@@ -1,0 +1,16 @@
+{% extends "base_admin.html" %}
+{% block admin_content %}
+  {% include "components/page_header.html" %}
+  <section class="az-card p-8 sm:p-10">
+    <div class="mx-auto max-w-2xl text-center">
+      <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-3xl text-brand-700" aria-hidden="true">{{ module_icon|default:"◈" }}</div>
+      <p class="mt-5 text-xs font-bold uppercase tracking-[.15em] text-brand-700">Super Admin workspace</p>
+      <h2 class="mt-2 text-xl font-bold text-slate-950">{{ page_title }} workspace</h2>
+      <p class="mt-3 text-sm leading-6 text-slate-500">{{ module_description }}</p>
+      <div class="mt-7 flex flex-wrap justify-center gap-2">
+        {% for action in module_actions %}<a class="btn {% if forloop.first %}btn-primary{% else %}btn-outline{% endif %} btn-sm rounded-xl" href="{{ action.url }}">{{ action.label }}</a>{% endfor %}
+      </div>
+      <div class="mt-8 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4 text-left text-xs leading-5 text-slate-500">This module route is now connected to the Super Admin shell. The domain CRUD views and validated forms are the next implementation slice; no demo records are shown.</div>
+    </div>
+  </section>
+{% endblock %}

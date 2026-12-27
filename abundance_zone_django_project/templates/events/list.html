@@ -1,0 +1,29 @@
+{% extends "base_admin.html" %}
+{% load static %}
+{% block title %}Events · Abundance Zone{% endblock %}
+{% block admin_content %}
+{% include "components/page_header.html" with page_title="Events" page_eyebrow="Programmes and gatherings" page_description="Plan branch and regional events, review RSVPs, and connect attendance." %}
+<section class="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+  <article class="az-card p-4"><p class="text-xs text-slate-500">All visible events</p><p class="mt-2 text-2xl font-bold">{{ total_events }}</p></article>
+  <article class="az-card p-4"><p class="text-xs text-slate-500">Upcoming</p><p class="mt-2 text-2xl font-bold text-emerald-700">{{ upcoming_events }}</p></article>
+  <article class="az-card p-4"><p class="text-xs text-slate-500">Drafts</p><p class="mt-2 text-2xl font-bold text-amber-700">{{ draft_events }}</p></article>
+  <article class="az-card p-4"><p class="text-xs text-slate-500">Regional</p><p class="mt-2 text-2xl font-bold text-sky-700">{{ regional_events }}</p></article>
+</section>
+
+<section class="az-card overflow-hidden">
+  <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+    <div><h2 class="font-bold text-slate-950">Event records</h2><p class="mt-1 text-xs text-slate-500">Search and filter live database events.</p></div>
+    <div class="flex flex-wrap gap-2"><a href="{% url 'events:calendar' %}" class="btn btn-outline btn-sm rounded-xl">Calendar</a><a href="/admin/events/event/" class="btn btn-outline btn-sm rounded-xl">Open events</a>{% if can_manage_events %}<a href="{% url 'events:create' %}" class="btn btn-primary btn-sm rounded-xl">＋ Create event</a>{% endif %}</div>
+  </div>
+  <form id="event-filters" method="get" action="{% url 'events:list' %}" hx-get="{% url 'events:list' %}" hx-target="#event-results" hx-push-url="true" hx-trigger="submit, change delay:250ms from:select" class="grid gap-3 border-b border-slate-100 bg-slate-50/60 p-4 sm:grid-cols-2 lg:grid-cols-6">
+    <label class="form-control lg:col-span-2"><span class="label-text mb-1 text-xs font-semibold text-slate-500">Search events</span><input name="q" type="search" value="{{ filters.q }}" placeholder="Title, venue, branch…" class="input input-bordered input-sm rounded-xl bg-white" hx-get="{% url 'events:list' %}" hx-target="#event-results" hx-include="#event-filters" hx-trigger="keyup changed delay:350ms" hx-push-url="true"></label>
+    <label class="form-control"><span class="label-text mb-1 text-xs font-semibold text-slate-500">Branch</span><select name="branch" class="select select-bordered select-sm rounded-xl bg-white"><option value="">All branches</option><option value="regional" {% if filters.branch == "regional" %}selected{% endif %}>Regional events</option>{% for branch in branches %}<option value="{{ branch.pk }}" {% if filters.branch == branch.pk|stringformat:"s" %}selected{% endif %}>{{ branch.name }}</option>{% endfor %}</select></label>
+    <label class="form-control"><span class="label-text mb-1 text-xs font-semibold text-slate-500">Type</span><select name="event_type" class="select select-bordered select-sm rounded-xl bg-white"><option value="">All types</option>{% for value,label in event_types %}<option value="{{ value }}" {% if filters.event_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label class="form-control"><span class="label-text mb-1 text-xs font-semibold text-slate-500">Status</span><select name="status" class="select select-bordered select-sm rounded-xl bg-white"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <div class="grid grid-cols-2 gap-2"><label class="form-control"><span class="label-text mb-1 text-xs font-semibold text-slate-500">From</span><input type="date" name="from" value="{{ filters.from }}" class="input input-bordered input-sm rounded-xl bg-white"></label><label class="form-control"><span class="label-text mb-1 text-xs font-semibold text-slate-500">To</span><input type="date" name="to" value="{{ filters.to }}" class="input input-bordered input-sm rounded-xl bg-white"></label></div>
+  </form>
+  <div id="event-results">{% include "events/partials/results.html" %}</div>
+</section>
+{% include "youths/partials/action_modal.html" %}
+{% endblock %}
+{% block admin_scripts %}<script src="{% static 'js/youth-dashboard.js' %}" defer></script>{% endblock admin_scripts %}

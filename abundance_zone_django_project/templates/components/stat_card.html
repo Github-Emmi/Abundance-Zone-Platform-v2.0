@@ -1,0 +1,4 @@
+<article class="az-card p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+  <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-medium text-slate-500">{{ card.label }}</p><p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ card.value }}</p></div><span class="az-icon bg-{{ card.tone|default:'emerald' }}-50 text-{{ card.tone|default:'emerald' }}-700" aria-hidden="true">{{ card.icon }}</span></div>
+  {% if card.trend is not None %}<p class="mt-4 text-xs font-semibold {% if card.trend >= 0 %}text-emerald-700{% else %}text-rose-700{% endif %}">{{ card.trend }}% <span class="font-normal text-slate-400">{{ card.period|default:"vs previous period" }}</span></p>{% endif %}
+</article>

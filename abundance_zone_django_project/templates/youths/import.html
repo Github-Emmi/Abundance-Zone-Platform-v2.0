@@ -1,0 +1,16 @@
+{% extends "base_admin.html" %}
+{% block title %}Import Youth CSV · Abundance Zone{% endblock %}
+{% block admin_content %}
+{% include "components/page_header.html" with page_title="Import youth from CSV" page_eyebrow="Youth management" page_description="Create youth profiles in bulk. Each valid row creates a linked account with an unusable password until account onboarding is added." %}
+<div class="grid gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,.9fr)]">
+  <form method="post" enctype="multipart/form-data" class="az-card p-5 sm:p-7">{% csrf_token %}
+    <label for="youth-csv" class="mb-2 block text-sm font-bold text-slate-900">Choose CSV file</label>
+    <input id="youth-csv" name="file" type="file" accept=".csv,text/csv" required class="file-input file-input-bordered w-full rounded-xl">
+    <p class="mt-2 text-xs text-slate-500">Maximum file size: 5 MB. Required columns: first_name, last_name, branch_code, department.</p>
+    <p class="mt-1 text-xs text-slate-500">Optional columns: email, phone, status, gender, address.</p>
+    <div class="mt-6 flex justify-end gap-2"><a href="{% url 'youths:list' %}" class="btn btn-ghost btn-sm rounded-xl">Cancel</a><button type="submit" class="btn btn-primary btn-sm rounded-xl">Validate and import</button></div>
+  </form>
+  <aside class="az-card p-5 sm:p-7"><h2 class="font-bold text-slate-950">Import safeguards</h2><ul class="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600"><li>Each row is validated against active branches and departments.</li><li>The department must belong to the selected branch.</li><li>Duplicate emails and incomplete names are rejected per row.</li><li>Valid rows are committed independently; invalid rows are reported below.</li><li>No accounts receive a default or guessable password.</li><li>Use <a class="font-semibold text-brand-700" href="{{ admin_records_url|default:'/admin/youths/youth/' }}">Open youth records</a> for full Django Admin operations.</li></ul></aside>
+</div>
+{% if import_errors %}<section class="az-card mt-5 border-amber-200 p-5"><h2 class="font-bold text-amber-900">Rows skipped ({{ import_errors|length }})</h2><ul class="mt-3 max-h-72 list-disc space-y-1 overflow-y-auto pl-5 text-sm text-amber-900">{% for error in import_errors %}<li>{{ error }}</li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

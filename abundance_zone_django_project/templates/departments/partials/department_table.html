@@ -1,0 +1,30 @@
+<div class="az-card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="table table-sm w-full">
+      <thead><tr class="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400"><th scope="col">Department</th><th scope="col">Branch</th><th scope="col">Leader</th><th scope="col">Youth</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+      {% for department in departments %}
+        <tr class="border-b border-slate-100 last:border-0">
+          <td class="font-semibold text-slate-900"><a class="hover:text-brand-700" href="{% url 'departments:detail' department.pk %}">{{ department.name }}</a></td>
+          <td><span class="font-medium text-slate-700">{{ department.branch.name }}</span><span class="mt-1 block text-xs text-slate-400">{{ department.branch.code }}</span></td>
+          <td>{% if department.leader %}<span class="text-slate-700">{{ department.leader.get_full_name|default:department.leader.username }}</span>{% else %}<span class="text-slate-400">Unassigned</span>{% endif %}</td>
+          <td>{{ department.youth_count }}</td>
+          <td>{% if department.is_active %}<span class="badge badge-success badge-sm">Active</span>{% else %}<span class="badge badge-ghost badge-sm">Inactive</span>{% endif %}</td>
+          <td><div class="flex justify-end gap-1"><a href="{% url 'departments:detail' department.pk %}" class="btn btn-ghost btn-xs rounded-lg">View</a><a href="{% url 'departments:edit' department.pk %}" class="btn btn-ghost btn-xs rounded-lg">Edit</a></div></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="py-12 text-center"><p class="font-semibold text-slate-700">No departments match these filters.</p><p class="mt-1 text-sm text-slate-500">Try another search or create a department.</p><a href="{% url 'departments:create' %}" class="btn btn-primary btn-xs mt-4 rounded-lg">Add department</a></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3" aria-label="Department pages">
+    <p class="text-xs text-slate-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</p>
+    <div class="flex gap-2">
+      {% if page_obj.has_previous %}<a class="btn btn-outline btn-xs rounded-lg" href="?q={{ query|urlencode }}&amp;branch={{ selected_branch|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;page={{ page_obj.previous_page_number }}" hx-get="?q={{ query|urlencode }}&amp;branch={{ selected_branch|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;page={{ page_obj.previous_page_number }}" hx-target="#department-results" hx-push-url="true">Previous</a>{% endif %}
+      {% if page_obj.has_next %}<a class="btn btn-outline btn-xs rounded-lg" href="?q={{ query|urlencode }}&amp;branch={{ selected_branch|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;page={{ page_obj.next_page_number }}" hx-get="?q={{ query|urlencode }}&amp;branch={{ selected_branch|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;page={{ page_obj.next_page_number }}" hx-target="#department-results" hx-push-url="true">Next</a>{% endif %}
+    </div>
+  </nav>
+  {% endif %}
+</div>

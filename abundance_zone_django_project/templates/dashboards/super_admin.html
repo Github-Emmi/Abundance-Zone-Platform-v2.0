@@ -1,0 +1,25 @@
+{% extends "base_admin.html" %}
+{% load static %}
+{% block title %}Super Admin Dashboard · Abundance Zone{% endblock %}
+{% block admin_head %}<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>{% endblock %}
+{% block admin_content %}
+  {% include "components/page_header.html" with page_title="Super Admin Dashboard" page_eyebrow="Platform overview" page_description="Monitor people, programmes, finances and activity across the entire Abundance Zone network." %}
+
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2 text-sm text-slate-500"><span class="inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>Live platform data <span class="text-slate-300">·</span> Updated just now</div>
+    <div class="flex flex-wrap gap-2">
+      <form hx-get="{% url 'analytics:dashboard_partial' %}" hx-target="#dashboard-data" hx-swap="innerHTML" class="flex gap-2">
+        <label class="sr-only" for="days">Reporting period</label>
+        <select id="days" name="days" class="select select-bordered select-sm rounded-xl bg-white"><option value="30">Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select>
+        <button class="btn btn-outline btn-sm rounded-xl">Apply</button>
+      </form>
+      <a href="{% url 'analytics:export_csv' %}" class="btn btn-outline btn-sm rounded-xl"><span aria-hidden="true">⇩</span> Export</a>
+      <button hx-post="{% url 'analytics:refresh' %}" hx-target="#dashboard-data" hx-swap="innerHTML" hx-headers='{"X-CSRFToken":"{{ csrf_token }}"}' class="btn btn-primary btn-sm rounded-xl"><span aria-hidden="true">↻</span> Refresh</button>
+    </div>
+  </div>
+
+  <div id="dashboard-data" class="space-y-7">
+    {% include "dashboards/partials/super_admin_metrics.html" %}
+  </div>
+{% endblock %}
+{% block admin_scripts %}<script defer src="{% static 'js/admin-dashboard.js' %}"></script>{% endblock %}
