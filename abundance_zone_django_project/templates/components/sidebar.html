@@ -1,5 +1,5 @@
 {% load static %}
-<aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-[280px] -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0" :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" aria-label="Super Admin navigation">
+<aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-[280px] -translate-x-full flex-col overflow-hidden border-r border-slate-200 bg-white transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0" :style="isDesktop ? { width: desktopSidebarOpen ? '280px' : '0px', minWidth: desktopSidebarOpen ? '280px' : '0px', borderWidth: desktopSidebarOpen ? '1px' : '0px', transform: desktopSidebarOpen ? 'translateX(0)' : 'translateX(-100%)' } : { width: '280px', minWidth: '280px', transform: sidebarOpen ? 'translateX(0)' : 'translateX(-100%)' }" aria-label="Super Admin navigation">
   <div class="flex h-[76px] shrink-0 items-center gap-3 border-b border-slate-100 px-5">
     <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-600 text-lg font-black text-white shadow-sm">AZ</div>
     <div class="min-w-0"><p class="truncate text-sm font-bold tracking-tight text-slate-950">Abundance Zone</p><p class="text-xs text-slate-500">Platform administration</p></div>

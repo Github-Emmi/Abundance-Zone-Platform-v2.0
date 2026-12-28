@@ -1,8 +1,15 @@
+from decimal import Decimal
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.analytics.models import MetricSnapshot
+from apps.analytics.services import dashboard_metrics
+from apps.branches.models import Branch
+from apps.finance.models import Payment, Pledge, Transaction
 
 
 class AnalyticsDashboardTests(TestCase):
@@ -41,3 +48,28 @@ class AnalyticsDashboardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "text/csv")
         self.assertIn("attachment", response["Content-Disposition"])
+
+    @patch("apps.analytics.services.DailyBibleVerseService.get_today", return_value=None)
+    def test_dashboard_metrics_calculates_monthly_profit_and_loss(self, _get_today):
+        branch = Branch.objects.create(name="Analytics Test Branch", code="AN-TEST")
+        pledge = Pledge.objects.create(
+            user=self.admin,
+            branch=branch,
+            pledge_type=Pledge.PledgeType.PROJECT,
+            amount=Decimal("50000.00"),
+        )
+        Payment.objects.create(pledge=pledge, amount=Decimal("30000.00"), paid_at=timezone.now())
+        expense = Transaction.objects.create(
+            branch=branch,
+            transaction_type=Transaction.Type.EXPENSE,
+            amount=Decimal("10000.00"),
+            description="Test expense",
+            recorded_by=self.admin,
+            transaction_date=timezone.localdate(),
+        )
+
+        self.assertEqual(dashboard_metrics()["monthly_net_profit"], Decimal("20000.00"))
+
+        expense.amount = Decimal("40000.00")
+        expense.save(update_fields=["amount"])
+        self.assertEqual(dashboard_metrics()["monthly_net_profit"], Decimal("-10000.00"))

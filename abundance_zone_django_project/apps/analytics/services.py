@@ -24,12 +24,18 @@ def dashboard_metrics(months=6, attendance_days=30):
     now = timezone.now()
     current_month = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     previous_month = (current_month - timedelta(days=1)).replace(day=1)
+    next_month = (current_month + timedelta(days=32)).replace(day=1)
 
     youth_current = Youth.objects.filter(joined_at__gte=current_month.date()).count()
     youth_previous = Youth.objects.filter(joined_at__gte=previous_month.date(), joined_at__lt=current_month.date()).count()
 
     current_revenue = Payment.objects.filter(paid_at__gte=current_month).aggregate(total=Sum("amount"))["total"] or Decimal(0)
     previous_revenue = Payment.objects.filter(paid_at__gte=previous_month, paid_at__lt=current_month).aggregate(total=Sum("amount"))["total"] or Decimal(0)
+    current_expenses = Transaction.objects.filter(
+        transaction_type=Transaction.Type.EXPENSE,
+        transaction_date__gte=current_month.date(),
+        transaction_date__lt=next_month.date(),
+    ).aggregate(total=Sum("amount"))["total"] or Decimal(0)
 
     recent_start = now - timedelta(days=attendance_days)
     previous_start = recent_start - timedelta(days=attendance_days)
@@ -52,6 +58,7 @@ def dashboard_metrics(months=6, attendance_days=30):
         "attendance_records": Attendance.objects.count(),
         "attendance_rate": attendance_rate(recent_records),
         "total_revenue": current_revenue,
+        "monthly_net_profit": current_revenue - current_expenses,
         "total_expenses": Transaction.objects.filter(transaction_type=Transaction.Type.EXPENSE).aggregate(total=Sum("amount"))["total"] or Decimal(0),
         "total_branches": Branch.objects.filter(is_active=True).count(),
         "total_departments": Department.objects.filter(is_active=True).count(),
@@ -120,7 +127,7 @@ def recent_activity(limit=10):
     for youth in Youth.objects.select_related("user").order_by("-id")[:limit]:
         items.append({"id": f"youth-{youth.id}", "type": "youth", "message": f"{youth} was registered", "timestamp": youth.user.date_joined})
     for payment in Payment.objects.select_related("pledge__user").order_by("-paid_at")[:limit]:
-        items.append({"id": f"payment-{payment.id}", "type": "payment", "message": f"Payment of {payment.amount} recorded", "timestamp": payment.paid_at})
+        items.append({"id": f"payment-{payment.id}", "type": "payment", "message": f"Payment of ₦{payment.amount:,.2f} recorded", "timestamp": payment.paid_at})
     for event in Event.objects.order_by("-id")[:limit]:
         items.append({"id": f"event-{event.id}", "type": "event", "message": f"Event {event.title} was updated", "timestamp": event.starts_at})
     for attendance in Attendance.objects.select_related("event", "user").order_by("-pk")[:limit]:

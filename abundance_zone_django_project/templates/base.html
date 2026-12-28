@@ -20,7 +20,6 @@
     <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
       <a href="{% url 'accounts:dashboard' %}" class="font-bold text-emerald-700">Abundance Zone</a>
       <div class="flex items-center gap-4 text-sm">
-        <span>{{ user.get_full_name|default:user.username }}</span>
         <a href="{% url 'accounts:logout' %}" class="rounded-lg border px-3 py-2 hover:bg-slate-50">Sign out</a>
       </div>
     </div>

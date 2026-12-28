@@ -1,10 +1,12 @@
-<header class="sticky top-0 z-30 flex h-[76px] items-center gap-3 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl sm:px-6 xl:px-8" role="banner">
-  <button type="button" class="btn btn-ghost btn-square lg:hidden" @click="sidebarOpen = true" aria-label="Open navigation"><span aria-hidden="true">☰</span></button>
-  <div class="min-w-0 flex-1">
+{% load static %}
+<header class="relative sticky top-0 z-30 flex h-[76px] items-center gap-3 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl sm:px-6 xl:px-8" style="position:relative" role="banner">
+  <button type="button" class="btn btn-ghost btn-square shrink-0" style="position:relative;z-index:20" @click="if (isDesktop) { desktopSidebarOpen = !desktopSidebarOpen } else { sidebarOpen = true }" :aria-expanded="(isDesktop ? desktopSidebarOpen : sidebarOpen).toString()" aria-controls="admin-sidebar" aria-label="Toggle navigation"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+  <div class="min-w-0 flex-1 px-8 sm:px-14">
     <div class="hidden items-center gap-2 text-xs text-slate-400 sm:flex"><a class="hover:text-slate-700" href="{% url 'accounts:dashboard_super_admin' %}">Workspace</a><span>/</span><span class="font-semibold text-slate-600">{{ page_title|default:"Overview" }}</span></div>
     <p class="truncate text-sm font-semibold text-slate-900 sm:hidden">{{ page_title|default:"Overview" }}</p>
   </div>
-  <form class="hidden w-full max-w-sm md:block" role="search" action="{% url 'admin:accounts_user_changelist' %}">
+  <a href="{% url 'accounts:dashboard_super_admin' %}" class="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2" style="position:absolute;left:50%;top:50%;z-index:10;transform:translate(-50%,-50%)" aria-label="Abundance Zone dashboard"><img src="{% static 'images/abundance-zone-crest.jpeg' %}" alt="Abundance Zone crest" class="h-11 w-11 object-contain sm:h-12 sm:w-12"></a>
+  <form class="hidden w-full max-w-xs xl:block" role="search" action="{% url 'admin:accounts_user_changelist' %}">
     <label class="sr-only" for="global-search">Search users</label>
     <div class="relative"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">⌕</span><input id="global-search" name="q" class="input input-bordered input-sm w-full rounded-xl bg-slate-50 pl-9" placeholder="Search people, events…" autocomplete="off"></div>
   </form>
@@ -14,10 +16,10 @@
     <div tabindex="0" class="dropdown-content z-50 mt-3 w-72 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl"><p class="font-semibold">Notifications</p><p class="mt-1 text-sm text-slate-500">You’re all caught up.</p><a class="btn btn-ghost btn-xs mt-2" href="{% url 'admin:notifications_notification_changelist' %}">Manage notifications</a></div>
   </div>
   <div class="dropdown dropdown-end">
-    <button type="button" class="btn btn-ghost btn-sm gap-2 rounded-xl" aria-label="Open user menu"><span class="avatar placeholder"><span class="w-8 rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">{{ request.user.username|slice:":2"|upper }}</span></span><span class="hidden max-w-28 truncate text-sm font-semibold sm:inline">{{ request.user.get_short_name|default:request.user.username }}</span><span aria-hidden="true">⌄</span></button>
+    <button type="button" class="btn btn-ghost btn-sm gap-2 rounded-xl" aria-label="Open user menu"><span class="avatar placeholder"><span class="w-8 rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">{{ request.user.username|slice:":2"|upper }}</span></span><span aria-hidden="true">⌄</span></button>
     <ul tabindex="0" class="menu dropdown-content z-50 mt-3 w-52 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
       <li><a href="{% url 'admin:accounts_user_change' request.user.pk %}">Account profile</a></li>
-      <li><a href="{% url 'admin:password_change' %}">Change password</a></li>
+      <li><span aria-disabled="true" class="flex cursor-not-allowed items-center justify-between text-slate-400">Theme <span class="text-[10px] font-semibold uppercase">Coming soon</span></span></li>
       <li><a href="{% url 'accounts:logout' %}">Sign out</a></li>
     </ul>
   </div>
