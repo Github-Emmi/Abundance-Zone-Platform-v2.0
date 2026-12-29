@@ -3,7 +3,7 @@
 {% block title %}Super Admin Dashboard · Abundance Zone{% endblock %}
 {% block admin_head %}<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>{% endblock %}
 {% block admin_content %}
-  {% include "components/page_header.html" with page_title="Super Admin Dashboard" page_eyebrow="Platform overview" page_description="Monitor people, programmes, finances and activity across the entire Abundance Zone network." %}
+  {% include "dashboards/partials/weather_widget.html" %}
 
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2 text-sm text-slate-500"><span class="inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>Live platform data <span class="text-slate-300">·</span> Updated just now</div>

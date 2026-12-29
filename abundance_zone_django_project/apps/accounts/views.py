@@ -4,6 +4,7 @@ from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect, render
 
 from apps.analytics.services import dashboard_metrics
+from apps.weather.services import WeatherstackWeatherService
 
 from .decorators import role_required
 
@@ -46,6 +47,7 @@ def dashboard(request):
 @role_required("SUPER_ADMIN")
 def super_admin_dashboard(request):
     context = dashboard_metrics()
+    context["weather"] = WeatherstackWeatherService().get_current_weather(request)
     context["page_title"] = "Dashboard"
     return render(request, "dashboards/super_admin.html", context)
 

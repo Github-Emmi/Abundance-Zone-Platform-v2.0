@@ -51,4 +51,45 @@
   .youth-modal-open { @apply overflow-hidden; }
   .youth-action-modal { max-height: min(292px, calc(100dvh - 24px)); overflow-y: auto; }
   .youth-results-panel .table tbody tr:last-child td { border-bottom-width: 0; }
+  .weather-glass {
+    --weather-ink: #10233b;
+    --weather-muted: #48627d;
+    --weather-line: rgba(255,255,255,.62);
+    --weather-glass-fill: linear-gradient(118deg, rgba(229,247,255,.83), rgba(207,239,248,.58) 54%, rgba(235,249,255,.72));
+    --weather-glass-shadow: 0 18px 48px rgba(27,89,126,.13), inset 0 1px 0 rgba(255,255,255,.8);
+    color: var(--weather-ink);
+    border: 1px solid var(--weather-line);
+    background: var(--weather-glass-fill);
+    box-shadow: var(--weather-glass-shadow);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+  html[data-theme="dark"] .weather-glass, html.dark .weather-glass, [data-theme="dark"] .weather-glass {
+    --weather-ink: #f2f8ff;
+    --weather-muted: #bfcee0;
+    --weather-line: rgba(204,224,255,.18);
+    --weather-glass-fill: linear-gradient(118deg, rgba(28,54,83,.88), rgba(35,49,83,.78) 55%, rgba(23,69,87,.76));
+    --weather-glass-shadow: 0 18px 52px rgba(3,10,26,.34), inset 0 1px 0 rgba(231,244,255,.12);
+  }
+  .weather-glass__layout { @apply grid min-w-0 gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(15rem,.85fr)] md:items-center; }
+  .weather-glass__eyebrow { @apply text-[10px] font-bold uppercase tracking-[.16em]; color: var(--weather-muted); }
+  .weather-glass__location { @apply mt-1 truncate text-xl font-bold sm:text-2xl; color: var(--weather-ink); }
+  .weather-glass__country { @apply mt-0.5 text-xs; color: var(--weather-muted); }
+  .weather-glass__current { @apply mt-4 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2; }
+  .weather-glass__icon { @apply h-12 w-12 shrink-0 object-contain sm:h-16 sm:w-16; }
+  .weather-glass__temperature { @apply whitespace-nowrap text-5xl font-light leading-none sm:text-6xl; color: var(--weather-ink); }
+  .weather-glass__temperature span { @apply ml-0.5 align-top text-2xl font-normal sm:text-3xl; }
+  .weather-glass__temperature--empty { @apply text-4xl; }
+  .weather-glass__description { @apply max-w-full text-sm font-semibold capitalize sm:text-base; color: var(--weather-ink); }
+  .weather-glass__feels, .weather-glass__status { @apply mt-1 text-xs; color: var(--weather-muted); }
+  .weather-glass__details { @apply grid min-w-0 grid-cols-2 gap-3 border-t border-white/40 pt-4 sm:grid-cols-4 md:border-l md:border-t-0 md:pl-6 md:pt-0; }
+  .weather-glass__details div { @apply min-w-0 rounded-xl border border-white/30 bg-white/20 px-3 py-2.5; }
+  .weather-glass__details dt { @apply truncate text-[10px] font-semibold uppercase tracking-wide; color: var(--weather-muted); }
+  .weather-glass__details dd { @apply mt-1 truncate text-lg font-bold; color: var(--weather-ink); }
+  .weather-glass__details dd span { @apply text-xs font-medium; color: var(--weather-muted); }
+  .weather-glass__updated { @apply mt-5 border-t border-white/40 pt-3 text-[10px]; color: var(--weather-muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    .weather-glass { animation: weather-glass-in .55s ease-out both; }
+    @keyframes weather-glass-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  }
 }

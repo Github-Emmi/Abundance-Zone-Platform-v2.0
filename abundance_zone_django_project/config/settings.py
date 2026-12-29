@@ -88,6 +88,7 @@ INSTALLED_APPS = [
     "apps.finance.apps.FinanceConfig",
     "apps.notifications.apps.NotificationsConfig",
     "apps.analytics.apps.AnalyticsConfig",
+    "apps.weather.apps.WeatherConfig",
     "apps.ai.apps.AiConfig",
 ]
 
@@ -258,6 +259,12 @@ OPENROUTER_API_KEY = env("OPENROUTER_API_KEY", default="")
 OPENROUTER_MODEL = env("OPENROUTER_MODEL", default="openai/gpt-4o-mini")
 GOOGLE_AI_API_KEY = env("GOOGLE_AI_API_KEY", default="")
 GOOGLE_AI_MODEL = env("GOOGLE_AI_MODEL", default="gemini-1.5-flash")
+
+WEATHERSTACK_API_KEY = env("WEATHERSTACK_API_KEY", default="")
+WEATHERSTACK_LOCATION = env("WEATHERSTACK_LOCATION", default="Lagos, Nigeria")
+WEATHERSTACK_TRUST_PROXY_HEADERS = env.bool("WEATHERSTACK_TRUST_PROXY_HEADERS", default=False)
+WEATHERSTACK_TIMEOUT_SECONDS = env.int("WEATHERSTACK_TIMEOUT_SECONDS", default=5)
+WEATHERSTACK_MONTHLY_REQUEST_LIMIT = env.int("WEATHERSTACK_MONTHLY_REQUEST_LIMIT", default=100)
 
 CACHES = {
     "default": {
