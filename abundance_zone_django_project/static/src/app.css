@@ -51,6 +51,17 @@
   .youth-modal-open { @apply overflow-hidden; }
   .youth-action-modal { max-height: min(292px, calc(100dvh - 24px)); overflow-y: auto; }
   .youth-results-panel .table tbody tr:last-child td { border-bottom-width: 0; }
+  .youth-form { width: 100%; min-width: 0; }
+  .youth-form .form-control { width: 100%; min-width: 0; }
+  .youth-form .label { width: 100%; min-width: 0; }
+  .youth-form input:not([type="checkbox"]),
+  .youth-form select,
+  .youth-form textarea,
+  .youth-form .file-input { width: 100%; max-width: 100%; min-width: 0; }
+  .youth-form .label-text { overflow-wrap: anywhere; }
+  @media (max-width: 639px) {
+    .youth-form { border-radius: 1rem; }
+  }
   .weather-glass {
     --weather-ink: #10233b;
     --weather-muted: #48627d;
@@ -325,6 +336,26 @@ html[data-az-theme="dark"] {
   html[data-az-theme="dark"] .table :where(th,td) { border-color: rgba(181,200,232,.14); }
   html[data-az-theme="dark"] .table thead { color: var(--az-muted); }
   html[data-az-theme="dark"] .table tbody tr:hover { background-color: rgba(67,139,255,.07); }
+  html[data-az-theme="dark"] .youth-list-table tbody tr,
+  html[data-az-theme="dark"] .youth-list-table tbody tr:nth-child(even),
+  html[data-az-theme="dark"] .youth-list-table tbody tr:nth-child(odd) {
+    background-color: rgba(15,25,55,.72);
+    color: var(--az-ink);
+  }
+  html[data-az-theme="dark"] .youth-list-table tbody tr:hover {
+    background-color: rgba(67,139,255,.12);
+  }
+  html[data-az-theme="dark"] .youth-list-table tbody td,
+  html[data-az-theme="dark"] .youth-list-table tbody td .text-slate-900,
+  html[data-az-theme="dark"] .youth-list-table tbody td .text-slate-800,
+  html[data-az-theme="dark"] .youth-list-table tbody td .text-slate-500,
+  html[data-az-theme="dark"] .youth-list-table tbody td .text-slate-400 {
+    color: var(--az-ink);
+  }
+  html[data-az-theme="dark"] .youth-list-table tbody td .text-slate-500,
+  html[data-az-theme="dark"] .youth-list-table tbody td .text-slate-400 {
+    color: var(--az-muted) !important;
+  }
   html[data-az-theme="dark"] .admin-user-dropdown { background: rgba(15,25,55,.98) !important; }
   html[data-az-theme="dark"] .dropdown-content,
   html[data-az-theme="dark"] .menu,

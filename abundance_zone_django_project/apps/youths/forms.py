@@ -37,6 +37,19 @@ class YouthForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["department"].queryset = Department.objects.select_related("branch").filter(is_active=True)
         self.fields["branch"].queryset = self.fields["branch"].queryset.filter(is_active=True)
+        for name, field in self.fields.items():
+            widget = field.widget
+            if isinstance(widget, forms.CheckboxInput):
+                widget.attrs.update({"class": "checkbox checkbox-sm checkbox-primary"})
+            elif isinstance(widget, forms.Select):
+                widget.attrs.update({"class": "select select-bordered select-sm w-full min-w-0 rounded-xl bg-white"})
+            elif isinstance(widget, forms.Textarea):
+                widget.attrs.update({"class": "textarea textarea-bordered w-full min-w-0 rounded-xl bg-white", "rows": 3})
+            elif isinstance(widget, forms.ClearableFileInput):
+                widget.attrs.update({"class": "file-input file-input-bordered file-input-sm w-full min-w-0 rounded-xl bg-white"})
+            else:
+                widget.attrs.update({"class": "input input-bordered input-sm w-full min-w-0 rounded-xl bg-white"})
+
         if self.instance and self.instance.pk:
             linked_user = self.instance.user
             self.fields["first_name"].initial = linked_user.first_name
