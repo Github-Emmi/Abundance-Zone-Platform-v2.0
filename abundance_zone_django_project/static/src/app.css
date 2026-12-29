@@ -126,4 +126,93 @@
   @media (prefers-reduced-motion: reduce) {
     .weather-glass__art--windy .weather-glass__cloud, .weather-glass__art--rainy .weather-glass__rain { animation: none; }
   }
+  .login-shell {
+    --login-ink: #14213a;
+    --login-muted: #63728b;
+    --login-line: rgba(148,163,184,.28);
+    --login-panel: rgba(255,255,255,.82);
+    --login-input: rgba(255,255,255,.78);
+    --login-background: #fff;
+    position: relative;
+    isolation: isolate;
+    min-height: 100svh;
+    overflow: hidden;
+    color: var(--login-ink);
+    background: radial-gradient(ellipse at 82% 17%, rgba(196,232,251,.24), transparent 34%), radial-gradient(ellipse at 16% 82%, rgba(167,243,208,.16), transparent 35%), var(--login-background);
+  }
+  .login-shell[data-system-theme="dark"] {
+    --login-ink: #eff5ff;
+    --login-muted: #b7c3d7;
+    --login-line: rgba(170,190,224,.22);
+    --login-panel: rgba(19,29,48,.84);
+    --login-input: rgba(13,22,39,.72);
+    --login-background: #08111f;
+    background: radial-gradient(ellipse at 82% 17%, rgba(99,76,172,.22), transparent 36%), radial-gradient(ellipse at 15% 82%, rgba(12,117,112,.16), transparent 34%), var(--login-background);
+  }
+  @media (prefers-color-scheme: dark) {
+    .login-shell:not([data-system-theme="light"]) {
+      --login-ink: #eff5ff;
+      --login-muted: #b7c3d7;
+      --login-line: rgba(170,190,224,.22);
+      --login-panel: rgba(19,29,48,.84);
+      --login-input: rgba(13,22,39,.72);
+      --login-background: #08111f;
+      background: radial-gradient(ellipse at 82% 17%, rgba(99,76,172,.22), transparent 36%), radial-gradient(ellipse at 15% 82%, rgba(12,117,112,.16), transparent 34%), var(--login-background);
+    }
+  }
+  .login-ambient { @apply pointer-events-none fixed inset-0 z-0 overflow-hidden; }
+  .login-ambient canvas { @apply absolute inset-0 block h-full w-full; }
+  .login-frame { @apply relative z-[1] mx-auto flex min-h-[100svh] w-full max-w-[1320px] flex-col px-5 sm:px-8 lg:px-12; }
+  .login-header { @apply flex h-20 shrink-0 items-center justify-between border-b; border-color: var(--login-line); }
+  .login-brand { @apply flex min-w-0 items-center gap-3 no-underline; color: var(--login-ink); }
+  .login-brand img { @apply h-11 w-11 rounded-xl object-contain; }
+  .login-brand strong { @apply block text-sm font-extrabold; }
+  .login-brand small { @apply mt-0.5 block text-[11px]; color: var(--login-muted); }
+  .login-secure-mark { @apply inline-flex items-center gap-2 text-xs font-medium; color: var(--login-muted); }
+  .login-secure-mark svg { @apply h-4 w-4; fill: none; stroke: #10b981; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .login-layout { @apply grid flex-1 items-center gap-10 py-10 md:grid-cols-[minmax(0,1fr)_minmax(360px,440px)] lg:gap-20; }
+  .login-story { @apply relative hidden min-w-0 md:block; }
+  .login-eyebrow { @apply flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.18em]; color: #64748b; }
+  .login-shell[data-system-theme="dark"] .login-eyebrow { color: #b7c3d7; }
+  .login-eyebrow > span { @apply h-1.5 w-1.5 rounded-full bg-emerald-500; box-shadow: 0 0 12px rgba(16,185,129,.65); }
+  .login-story h1 { @apply mt-5 text-4xl font-extrabold leading-[1.14] tracking-[-.035em] text-slate-900 lg:text-5xl; }
+  .login-shell[data-system-theme="dark"] .login-story h1 { @apply text-white; }
+  .login-story h1 span { @apply text-emerald-700; }
+  .login-shell[data-system-theme="dark"] .login-story h1 span { @apply text-emerald-300; }
+  .login-story-copy { @apply mt-5 max-w-lg text-base leading-7; color: var(--login-muted); }
+  .login-capabilities { @apply mt-8 flex flex-wrap items-center gap-3 text-xs font-semibold; color: var(--login-muted); }
+  .login-capabilities i { @apply h-1 w-1 rounded-full bg-emerald-500; }
+  .login-signal { @apply mt-12 flex h-12 items-end gap-1.5 opacity-70; }
+  .login-signal span { @apply w-1.5 rounded-full bg-emerald-500/60; animation: login-signal 1.8s ease-in-out infinite alternate; }
+  .login-signal span:nth-child(3n) { @apply bg-violet-500/50; animation-delay: .4s; }
+  .login-signal span:nth-child(3n + 1) { @apply bg-sky-500/50; animation-delay: .8s; }
+  .login-signal span:nth-child(1), .login-signal span:nth-child(6), .login-signal span:nth-child(10), .login-signal span:nth-child(14) { height: 20%; }
+  .login-signal span:nth-child(2), .login-signal span:nth-child(8), .login-signal span:nth-child(12) { height: 42%; }
+  .login-signal span:nth-child(3), .login-signal span:nth-child(7), .login-signal span:nth-child(11), .login-signal span:nth-child(15) { height: 68%; }
+  .login-signal span:nth-child(4), .login-signal span:nth-child(5), .login-signal span:nth-child(9), .login-signal span:nth-child(13) { height: 100%; }
+  @keyframes login-signal { from { transform: scaleY(.55); opacity: .48; } to { transform: scaleY(1); opacity: .92; } }
+  .login-panel { @apply min-w-0 rounded-2xl border p-6 shadow-[0_24px_70px_rgba(20,33,58,.12)] backdrop-blur-2xl sm:p-9; border-color: var(--login-line); background: var(--login-panel); }
+  .login-panel-heading h2 { @apply mt-2 text-2xl font-bold tracking-tight; color: var(--login-ink); }
+  .login-panel-heading > p:last-child { @apply mt-2 text-sm leading-6; color: var(--login-muted); }
+  .login-panel form { @apply mt-7 space-y-5; }
+  .login-field label { @apply mb-2 block text-xs font-bold; color: var(--login-ink); }
+  .login-input-wrap { @apply flex h-12 min-w-0 items-center gap-3 rounded-xl border px-3 transition; border-color: var(--login-line); background: var(--login-input); }
+  .login-input-wrap:focus-within { @apply border-emerald-500 ring-2 ring-emerald-500/15; }
+  .login-input-wrap > svg { @apply h-[18px] w-[18px] shrink-0; fill: none; stroke: #7b8ba3; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .login-input-wrap input { @apply h-full min-w-0 flex-1 border-0 bg-transparent text-sm outline-none; color: var(--login-ink); }
+  .login-input-wrap input::placeholder { color: var(--login-muted); }
+  .login-reveal { @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition hover:bg-slate-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500; color: var(--login-muted); }
+  .login-reveal svg { @apply h-[18px] w-[18px]; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .login-submit { @apply flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white shadow-[0_8px_24px_rgba(4,120,87,.2)] transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 disabled:cursor-wait disabled:opacity-70; }
+  .login-submit svg { @apply h-4 w-4; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .login-spinner { @apply h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white; }
+  .login-error { @apply mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50/85 px-3 py-3 text-xs leading-5 text-rose-800; }
+  .login-error svg { @apply mt-0.5 h-4 w-4 shrink-0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .login-shell[data-system-theme="dark"] .login-error { @apply border-rose-400/30 bg-rose-950/30 text-rose-200; }
+  .login-panel-footer { @apply mt-6 flex items-start gap-2 border-t pt-4 text-[11px] leading-5; border-color: var(--login-line); color: var(--login-muted); }
+  .login-status-dot { @apply mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500; box-shadow: 0 0 10px rgba(16,185,129,.55); }
+  .login-footer { @apply flex min-h-14 shrink-0 items-center justify-between gap-4 border-t text-[10px]; border-color: var(--login-line); color: var(--login-muted); }
+  @media (prefers-reduced-motion: reduce) {
+    .login-signal span { animation: none; }
+  }
 }

@@ -1,16 +1,66 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Sign in · Abundance Zone{% endblock %}
+{% block head %}<script defer src="{% static 'vendor/p5.min.js' %}"></script>{% endblock %}
 {% block content %}
-<div class="flex min-h-screen items-center justify-center px-6">
-  <form method="post" class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-    {% csrf_token %}
-    <h1 class="mb-6 text-2xl font-bold">Sign in</h1>
-    {% if form.errors %}<p class="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">Your username or password is incorrect.</p>{% endif %}
-    <label class="mb-2 block text-sm font-medium" for="id_username">Username</label>
-    <input id="id_username" name="username" required autofocus class="mb-4 w-full rounded-lg border border-slate-300 px-3 py-2">
-    <label class="mb-2 block text-sm font-medium" for="id_password">Password</label>
-    <input id="id_password" name="password" type="password" required class="mb-6 w-full rounded-lg border border-slate-300 px-3 py-2">
-    <button class="w-full rounded-lg bg-emerald-600 px-4 py-3 font-semibold text-white hover:bg-emerald-700">Sign in</button>
-  </form>
+<div class="login-shell" data-login-shell>
+  <div id="login-ambient" class="login-ambient" aria-hidden="true"></div>
+  <div class="login-frame">
+    <header class="login-header">
+      <a class="login-brand" href="/" aria-label="Abundance Zone sign in">
+        <img src="{% static 'images/abundance-zone-crest.jpeg' %}" alt="" width="48" height="48">
+        <span><strong>Abundance Zone</strong><small>Platform administration</small></span>
+      </a>
+      <span class="login-secure-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Secure sign in</span>
+    </header>
+
+    <div class="login-layout">
+      <section class="login-story" aria-labelledby="login-story-heading">
+        <p class="login-eyebrow"><span></span>REGIONAL PLATFORM</p>
+        <h1 id="login-story-heading">See the whole network.<br><span>Lead with clarity.</span></h1>
+        <p class="login-story-copy">A connected view of branches, people, programs, finance, attendance, and regional insight.</p>
+        <div class="login-capabilities" aria-label="Platform areas">
+          <span>Operations</span><i></i><span>Analytics</span><i></i><span>AI insights</span>
+        </div>
+        <div class="login-signal" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      </section>
+
+      <section class="login-panel" aria-labelledby="login-heading">
+        <div class="login-panel-heading">
+          <p class="login-eyebrow">WELCOME BACK</p>
+          <h2 id="login-heading">Sign in to continue</h2>
+          <p>Use your assigned account to open your role-based workspace.</p>
+        </div>
+
+        <form method="post" action="{% url 'accounts:login' %}" x-data="{ showPassword: false, submitting: false }" @submit="submitting = true">
+          {% csrf_token %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+          {% if form.errors %}
+            <div class="login-error" role="alert" aria-live="assertive">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg>
+              <p>We couldn’t sign you in with those details. Check your username and password, then try again.</p>
+            </div>
+          {% endif %}
+
+          <div class="login-field">
+            <label for="id_username">Username</label>
+            <div class="login-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><input id="id_username" name="username" value="{{ form.username.value|default_if_none:'' }}" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus aria-describedby="username-hint"><span id="username-hint" class="sr-only">Enter your assigned username.</span></div>
+          </div>
+
+          <div class="login-field">
+            <div class="login-label-row"><label for="id_password">Password</label></div>
+            <div class="login-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="id_password" name="password" type="password" :type="showPassword ? 'text' : 'password'" autocomplete="current-password" required><button type="button" class="login-reveal" @click="showPassword = !showPassword" :aria-label="showPassword ? 'Hide password' : 'Show password'" :aria-pressed="showPassword.toString()"><svg x-show="!showPassword" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg x-show="showPassword" x-cloak viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10.5 10.5 0 0 0 4-.8"/></svg></button></div>
+          </div>
+
+          <button type="submit" class="login-submit" :disabled="submitting"><span x-text="submitting ? 'Signing in…' : 'Sign in'">Sign in</span><svg x-show="!submitting" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg><span x-show="submitting" x-cloak class="login-spinner" aria-hidden="true"></span></button>
+        </form>
+
+        <div class="login-panel-footer"><span class="login-status-dot"></span><span>Access is protected by your account role and permissions.</span></div>
+      </section>
+    </div>
+
+    <footer class="login-footer"><span>© 2026 Abundance Zone</span><span>People · Programs · Purpose</span></footer>
+  </div>
 </div>
 {% endblock %}
+{% block scripts %}<script defer src="{% static 'js/login-background.js' %}"></script>{% endblock %}
