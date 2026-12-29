@@ -1,7 +1,8 @@
 <section class="weather-glass mb-6 overflow-hidden p-5 sm:p-7" aria-labelledby="weather-heading">
+  <div class="weather-glass__particle-layer" data-weather-particles aria-hidden="true"></div>
+  <div class="weather-glass__content">
   <div class="weather-glass__layout">
     <div class="min-w-0">
-      <p class="weather-glass__eyebrow">Local conditions</p>
       {% if weather.location.name %}
         <h1 id="weather-heading" class="weather-glass__location">{{ weather.location.name }}{% if weather.location.region %}, {{ weather.location.region }}{% endif %}</h1>
         <p class="weather-glass__country">{{ weather.location.country|default:"Nigeria" }}</p>
@@ -12,8 +13,12 @@
 
       {% if weather.current %}
         <div class="weather-glass__current">
-          <div class="flex min-w-0 items-center gap-2 sm:gap-4">
-            {% if weather.current.weather_icons.0 %}<img class="weather-glass__icon" src="{{ weather.current.weather_icons.0 }}" alt="" referrerpolicy="no-referrer">{% endif %}
+          <div class="weather-glass__hero-row">
+            <div class="weather-glass__art weather-glass__art--{{ weather.visual_condition|default:'cloudy' }}" aria-hidden="true">
+              <div class="weather-glass__sun"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="17"/><path d="M48 5v12M48 79v12M5 48h12M79 48h12M17.6 17.6l8.5 8.5m43.8 43.8 8.5 8.5m0-60.8-8.5 8.5M26.1 69.9l-8.5 8.5"/></svg></div>
+              <div class="weather-glass__cloud"><svg viewBox="0 0 112 80"><path d="M27 63h57a19 19 0 0 0 1-38 28 28 0 0 0-53-5A22 22 0 0 0 27 63Z"/></svg></div>
+              <div class="weather-glass__rain"><svg viewBox="0 0 112 96"><path d="m37 66-6 15m28-15-6 15m28-15-6 15"/></svg></div>
+            </div>
             <p class="weather-glass__temperature">{{ weather.current.temperature }}<span>°C</span></p>
           </div>
           <div class="min-w-0 pb-1">
@@ -33,14 +38,20 @@
 
     {% if weather.current %}
       <dl class="weather-glass__details" aria-label="Current weather details">
-        <div><dt>Humidity</dt><dd>{{ weather.current.humidity|default_if_none:"--" }}<span>%</span></dd></div>
-        <div><dt>Wind speed</dt><dd>{{ weather.current.wind_speed|default_if_none:"--" }}<span> km/h</span></dd></div>
-        <div><dt>Direction</dt><dd>{{ weather.current.wind_dir|default_if_none:"--" }}</dd></div>
-        <div><dt>UV index</dt><dd>{{ weather.current.uv_index|default_if_none:"--" }}</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-4.4 7-11a7 7 0 0 0-14 0c0 6.6 7 11 7 11Z"/><path d="M12 7v7"/></svg>Humidity</dt><dd>{{ weather.current.humidity|default_if_none:"--" }}<span>%</span></dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h12a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M4 16h7a3 3 0 1 1-3 3"/></svg>Wind speed</dt><dd>{{ weather.current.wind_speed|default_if_none:"--" }}<span> km/h</span></dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z"/></svg>Direction</dt><dd>{{ weather.current.wind_dir|default_if_none:"--" }}{% if weather.current.wind_degree != None %}<span> · {{ weather.current.wind_degree }}°</span>{% endif %}</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>UV index</dt><dd>{{ weather.current.uv_index|default_if_none:"--" }}</dd></div>
+        {% if weather.current.astro.sunrise or weather.current.astro.sunset %}
+          <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 14a7 7 0 0 1 14 0M12 2v3m-8 1 2 2m14-2-2 2"/></svg>Sunrise</dt><dd>{{ weather.current.astro.sunrise|default:"--" }}</dd></div>
+          <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 14a7 7 0 0 1 14 0M12 2v3m-8 1 2 2m14-2-2 2"/></svg>Sunset</dt><dd>{{ weather.current.astro.sunset|default:"--" }}</dd></div>
+        {% endif %}
       </dl>
     {% endif %}
   </div>
-  {% if weather.fetched_at %}
-    <p class="weather-glass__updated">Observed {{ weather.current.observation_time|default:"recently" }} · Updated {{ weather.fetched_at|date:"M j, g:i A" }}{% if weather.is_stale %} · saved reading{% endif %}</p>
+  {% if weather.ai_summary %}
+    <div class="weather-glass__summary"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><div><p class="weather-glass__summary-label">AI weather brief</p><p>{{ weather.ai_summary }}</p></div></div>
   {% endif %}
+  {% if weather.fetched_at %}<p class="weather-glass__updated">Weather data updated {{ weather.fetched_at|date:"M j, g:i A" }}{% if weather.is_stale %} · saved reading{% endif %}</p>{% endif %}
+  </div>
 </section>

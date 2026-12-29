@@ -43,17 +43,36 @@ class RequestLocationMixin:
         return self.get_user_ip(request) or settings.WEATHERSTACK_LOCATION
 
 
+class WeatherInsightSummarizer:
+    system_prompt = (
+        "Write one concise, friendly weather briefing (one or two sentences) for a dashboard. "
+        "Use only facts present in the supplied Weatherstack JSON. Consider every supplied property, "
+        "but mention only details useful to a person deciding what the weather feels like. "
+        "Do not infer a forecast, health advice, or missing values."
+    )
+
+    def summarize(self, payload):
+        from apps.ai.services import GeminiProvider, OpenRouterProvider
+
+        message = {"role": "user", "content": json.dumps(payload, ensure_ascii=True, sort_keys=True)}
+        for provider in (OpenRouterProvider(), GeminiProvider()):
+            try:
+                result = provider.generate(self.system_prompt, [message])
+            except Exception:
+                continue
+            if isinstance(result, str) and result.strip():
+                return result.strip()
+        return "AI weather summary is temporarily unavailable; current conditions are shown above."
+
+
 class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
     endpoint = "https://api.weatherstack.com/current"
     snapshot_ttl = timedelta(hours=24)
     retry_delay = timedelta(hours=6)
     refresh_lease = timedelta(seconds=30)
-    location_fields = ("name", "region", "country", "localtime", "timezone_id")
-    current_fields = (
-        "observation_time", "temperature", "feelslike", "weather_descriptions", "weather_icons",
-        "humidity", "wind_speed", "wind_degree", "wind_dir", "pressure", "visibility",
-        "cloudcover", "uv_index", "precip",
-    )
+
+    def __init__(self, summarizer=None):
+        self.summarizer = summarizer or WeatherInsightSummarizer()
 
     def get_current_weather(self, request=None):
         if not settings.WEATHERSTACK_API_KEY:
@@ -69,17 +88,17 @@ class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
         now = timezone.now()
 
         if snapshot.fetched_at and now - snapshot.fetched_at < self.snapshot_ttl:
-            return self._view_data(snapshot, stale=False)
+            return self._enrich_snapshot(snapshot, stale=False)
         if snapshot.retry_after and now < snapshot.retry_after:
-            return self._view_data(snapshot, stale=bool(snapshot.payload))
+            return self._enrich_snapshot(snapshot, stale=bool(snapshot.payload))
         if not self._claim_refresh(snapshot, now):
             snapshot.refresh_from_db()
-            return self._view_data(snapshot, stale=bool(snapshot.payload))
+            return self._enrich_snapshot(snapshot, stale=bool(snapshot.payload))
         if not self._reserve_request(now):
             snapshot.refresh_lock_until = None
             snapshot.retry_after = self._next_month(now)
             snapshot.save(update_fields=["refresh_lock_until", "retry_after"])
-            return self._view_data(snapshot, stale=bool(snapshot.payload))
+            return self._enrich_snapshot(snapshot, stale=bool(snapshot.payload))
 
         try:
             payload = self.fetch_current(location)
@@ -90,6 +109,13 @@ class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
             snapshot.save(update_fields=["last_attempt_at", "retry_after", "refresh_lock_until"])
             return self._view_data(snapshot, stale=bool(snapshot.payload))
 
+        payload["visual_condition"] = self._visual_condition(payload["current"])
+        try:
+            payload["ai_summary"] = self.summarizer.summarize(
+                {"location": payload["location"], "current": payload["current"]}
+            )
+        except Exception:
+            payload["ai_summary"] = "AI weather summary is temporarily unavailable; current conditions are shown above."
         snapshot.payload = payload
         snapshot.fetched_at = now
         snapshot.last_attempt_at = now
@@ -115,12 +141,29 @@ class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
         if not isinstance(location_data, dict) or not isinstance(current_data, dict):
             raise ValueError("Weatherstack response did not contain current conditions")
 
-        clean_location = {key: location_data[key] for key in self.location_fields if key in location_data}
-        clean_current = {key: current_data[key] for key in self.current_fields if key in current_data}
+        clean_location = dict(location_data)
+        clean_current = dict(current_data)
         icons = clean_current.get("weather_icons") or []
-        if icons and isinstance(icons[0], str) and icons[0].startswith("http://"):
+        if isinstance(icons, list) and icons and isinstance(icons[0], str) and icons[0].startswith("http://"):
             icons[0] = "https://" + icons[0][len("http://"):]
         return {"location": clean_location, "current": clean_current}
+
+    @staticmethod
+    def _visual_condition(current):
+        descriptions = current.get("weather_descriptions") or []
+        if isinstance(descriptions, str):
+            descriptions = [descriptions]
+        description = " ".join(descriptions).casefold()
+        if any(term in description for term in ("rain", "drizzle", "shower", "thunder", "storm", "sleet")):
+            return "rainy"
+        try:
+            if float(current.get("wind_speed", 0)) >= 25:
+                return "windy"
+        except (TypeError, ValueError):
+            pass
+        if any(term in description for term in ("sunny", "clear", "fair")):
+            return "sunny"
+        return "cloudy"
 
     @staticmethod
     def _claim_refresh(snapshot, now):
@@ -153,3 +196,26 @@ class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
         if not snapshot.payload:
             return None
         return {**snapshot.payload, "fetched_at": snapshot.fetched_at, "is_stale": stale}
+
+    def _enrich_snapshot(self, snapshot, stale):
+        if not snapshot.payload:
+            return None
+
+        payload = dict(snapshot.payload)
+        current = payload.get("current") or {}
+        changed = False
+        if "visual_condition" not in payload:
+            payload["visual_condition"] = self._visual_condition(current)
+            changed = True
+        if not payload.get("ai_summary"):
+            try:
+                payload["ai_summary"] = self.summarizer.summarize(
+                    {"location": payload.get("location", {}), "current": current}
+                )
+            except Exception:
+                payload["ai_summary"] = "AI weather summary is temporarily unavailable; current conditions are shown above."
+            changed = True
+        if changed:
+            snapshot.payload = payload
+            snapshot.save(update_fields=["payload"])
+        return {**payload, "fetched_at": snapshot.fetched_at, "is_stale": stale}

@@ -1,7 +1,10 @@
+import hashlib
+import hmac
 import json
 from unittest.mock import Mock, patch
 
 from django.template.loader import render_to_string
+from django.conf import settings
 from django.test import RequestFactory, TestCase, override_settings
 from django.utils import timezone
 
@@ -11,7 +14,9 @@ from .services import WeatherstackWeatherService
 
 class WeatherstackWeatherServiceTests(TestCase):
     def setUp(self):
-        self.service = WeatherstackWeatherService()
+        self.summarizer = Mock()
+        self.summarizer.summarize.return_value = "Cloudy, warm, and humid."
+        self.service = WeatherstackWeatherService(summarizer=self.summarizer)
         self.factory = RequestFactory()
         self.response = {
             "location": {"name": "Lagos", "region": "Lagos", "country": "Nigeria", "localtime": "2026-12-29 12:00"},
@@ -23,6 +28,9 @@ class WeatherstackWeatherServiceTests(TestCase):
                 "humidity": 72,
                 "wind_speed": 11,
                 "wind_dir": "SW",
+                "weather_code": 119,
+                "astro": {"sunrise": "06:56 AM", "sunset": "06:41 PM"},
+                "air_quality": {"pm2_5": "21.3"},
             },
         }
 
@@ -50,6 +58,37 @@ class WeatherstackWeatherServiceTests(TestCase):
 
         self.assertEqual(self.service.get_user_ip(request), "8.8.8.8")
 
+    def test_visual_condition_matches_rain_sun_and_strong_wind(self):
+        classify = self.service._visual_condition
+
+        self.assertEqual(classify({"weather_descriptions": ["Light rain"]}), "rainy")
+        self.assertEqual(classify({"weather_descriptions": ["Sunny"]}), "sunny")
+        self.assertEqual(classify({"weather_descriptions": ["Cloudy"], "wind_speed": 28}), "windy")
+        self.assertEqual(classify({"weather_descriptions": ["Clear"], "wind_speed": 28}), "windy")
+
+    @override_settings(WEATHERSTACK_API_KEY="test-key")
+    @patch("apps.weather.services.urlopen")
+    def test_existing_fresh_snapshot_is_enriched_without_weather_request(self, mocked_urlopen):
+        request = self.factory.get("/dashboard/super-admin/", REMOTE_ADDR="8.8.8.8")
+        cache_key = hmac.new(settings.SECRET_KEY.encode(), b"8.8.8.8", hashlib.sha256).hexdigest()
+        WeatherSnapshot.objects.create(
+            cache_key=cache_key,
+            fetched_at=timezone.now(),
+            payload={
+                "location": {"name": "Lagos", "country": "Nigeria"},
+                "current": {"temperature": 27, "weather_descriptions": ["Partly cloudy"]},
+            },
+        )
+
+        result = self.service.get_current_weather(request)
+
+        mocked_urlopen.assert_not_called()
+        self.assertEqual(result["visual_condition"], "cloudy")
+        self.assertEqual(result["ai_summary"], "Cloudy, warm, and humid.")
+        self.summarizer.summarize.assert_called_once_with(
+            {"location": result["location"], "current": result["current"]}
+        )
+
     @override_settings(WEATHERSTACK_API_KEY="test-key", WEATHERSTACK_TRUST_PROXY_HEADERS=False)
     @patch("apps.weather.services.urlopen")
     def test_private_request_ip_uses_default_lagos_and_persists_success(self, mocked_urlopen):
@@ -60,6 +99,12 @@ class WeatherstackWeatherServiceTests(TestCase):
 
         self.assertEqual(self.service.get_location(request), "Lagos, Nigeria")
         self.assertEqual(result["current"]["temperature"], 30)
+        self.assertEqual(result["current"]["astro"]["sunrise"], "06:56 AM")
+        self.assertEqual(result["current"]["air_quality"]["pm2_5"], "21.3")
+        self.assertEqual(result["ai_summary"], "Cloudy, warm, and humid.")
+        self.summarizer.summarize.assert_called_once_with(
+            {"location": result["location"], "current": result["current"]}
+        )
         self.assertFalse(result["is_stale"])
         self.assertEqual(WeatherSnapshot.objects.count(), 1)
         self.assertEqual(WeatherApiUsage.objects.get().request_count, 1)
@@ -76,6 +121,7 @@ class WeatherstackWeatherServiceTests(TestCase):
         self.assertEqual(first["location"]["name"], second["location"]["name"])
         self.assertEqual(mocked_urlopen.call_count, 1)
         self.assertEqual(WeatherApiUsage.objects.get().request_count, 1)
+        self.summarizer.summarize.assert_called_once()
         self.assertNotIn("8.8.8.8", str(WeatherSnapshot.objects.values("cache_key", "payload").get()))
 
     @override_settings(WEATHERSTACK_API_KEY="test-key", WEATHERSTACK_MONTHLY_REQUEST_LIMIT=1)
