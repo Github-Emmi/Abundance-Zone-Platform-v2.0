@@ -115,13 +115,13 @@ class WeatherstackWeatherServiceTests(TestCase):
 
     @override_settings(WEATHERSTACK_API_KEY="test-key", WEATHERSTACK_TRUST_PROXY_HEADERS=False)
     @patch("apps.weather.services.urlopen")
-    def test_private_request_ip_uses_default_lagos_and_persists_success(self, mocked_urlopen):
+    def test_private_request_ip_uses_default_oshodi_isolo_and_persists_success(self, mocked_urlopen):
         mocked_urlopen.return_value = self.mock_response()
         request = self.factory.get("/dashboard/super-admin/", REMOTE_ADDR="127.0.0.1")
 
         result = self.service.get_current_weather(request) or {}
 
-        self.assertEqual(self.service.get_location(request), "Lagos, Nigeria")
+        self.assertEqual(self.service.get_location(request), "Oshodi/Isolo")
         self.assertEqual(result["current"]["temperature"], 30)
         self.assertEqual(result["current"]["astro"]["sunrise"], "06:56 AM")
         self.assertEqual(result["current"]["air_quality"]["pm2_5"], "21.3")

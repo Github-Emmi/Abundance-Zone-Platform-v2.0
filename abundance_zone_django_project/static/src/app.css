@@ -162,14 +162,17 @@
   }
   .login-ambient { @apply pointer-events-none fixed inset-0 z-0 overflow-hidden; }
   .login-ambient canvas { @apply absolute inset-0 block h-full w-full; }
-  .admin-shell { width: 100%; max-width: 100vw; overflow-x: hidden; isolation: isolate; }
+  .admin-shell { width: 100%; max-width: 100vw; overflow-x: clip; isolation: isolate; }
   .admin-ambient { @apply pointer-events-none fixed inset-0 z-0 overflow-hidden; }
   .admin-ambient canvas { @apply absolute inset-0 block h-full w-full; }
   .admin-shell > aside { z-index: 50; }
   .admin-shell > div.flex { min-width: 0; max-width: 100%; }
   .admin-shell #main-content { min-width: 0; }
-  .admin-shell header[role="banner"], .admin-shell main, .admin-shell footer[role="contentinfo"] { position: relative; z-index: 20; }
-  .admin-shell header[role="banner"] { z-index: 1000; isolation: isolate; }
+  .admin-shell main, .admin-shell footer[role="contentinfo"] { position: relative; z-index: 20; }
+  .admin-shell header[role="banner"] { position: sticky; top: 0; z-index: 1000; isolation: isolate; }
+  @media (min-width: 1024px) {
+    .admin-shell #admin-sidebar { position: sticky; top: 0; align-self: flex-start; height: 100dvh; max-height: 100dvh; }
+  }
   .admin-user-dropdown-wrap { position: relative; z-index: 1000; }
   .admin-user-dropdown { z-index: 1000 !important; isolation: isolate; }
   .admin-shell main { z-index: 20; }
