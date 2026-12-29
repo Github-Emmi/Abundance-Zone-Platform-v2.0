@@ -7,6 +7,7 @@ from datetime import timedelta
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.db import transaction
@@ -45,10 +46,11 @@ class RequestLocationMixin:
 
 class WeatherInsightSummarizer:
     system_prompt = (
-        "Write one concise, friendly weather briefing (one or two sentences) for a dashboard. "
-        "Use only facts present in the supplied Weatherstack JSON. Consider every supplied property, "
-        "but mention only details useful to a person deciding what the weather feels like. "
-        "Do not infer a forecast, health advice, or missing values."
+        "Write one concise factual sentence for a weather dashboard. Use only the supplied Weatherstack JSON. "
+        "No greeting, advice, subjective judgments, time-of-day claims, or forecast. Include the available "
+        "location, condition, temperature, feels-like, humidity, wind, and UV details; mention sunrise, sunset, "
+        "or air-quality values only when present. Do not infer pollutant severity or invent missing values. "
+        "Consider all supplied properties, but keep the sentence readable."
     )
 
     def summarize(self, payload):
@@ -70,6 +72,7 @@ class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
     snapshot_ttl = timedelta(hours=24)
     retry_delay = timedelta(hours=6)
     refresh_lease = timedelta(seconds=30)
+    summary_version = 3
 
     def __init__(self, summarizer=None):
         self.summarizer = summarizer or WeatherInsightSummarizer()
@@ -88,17 +91,17 @@ class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
         now = timezone.now()
 
         if snapshot.fetched_at and now - snapshot.fetched_at < self.snapshot_ttl:
-            return self._enrich_snapshot(snapshot, stale=False)
+            return self._present_snapshot(snapshot, stale=False, request=request)
         if snapshot.retry_after and now < snapshot.retry_after:
-            return self._enrich_snapshot(snapshot, stale=bool(snapshot.payload))
+            return self._present_snapshot(snapshot, stale=bool(snapshot.payload), request=request)
         if not self._claim_refresh(snapshot, now):
             snapshot.refresh_from_db()
-            return self._enrich_snapshot(snapshot, stale=bool(snapshot.payload))
+            return self._present_snapshot(snapshot, stale=bool(snapshot.payload), request=request)
         if not self._reserve_request(now):
             snapshot.refresh_lock_until = None
             snapshot.retry_after = self._next_month(now)
             snapshot.save(update_fields=["refresh_lock_until", "retry_after"])
-            return self._enrich_snapshot(snapshot, stale=bool(snapshot.payload))
+            return self._present_snapshot(snapshot, stale=bool(snapshot.payload), request=request)
 
         try:
             payload = self.fetch_current(location)
@@ -107,7 +110,7 @@ class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
             snapshot.retry_after = now + self.retry_delay
             snapshot.refresh_lock_until = None
             snapshot.save(update_fields=["last_attempt_at", "retry_after", "refresh_lock_until"])
-            return self._view_data(snapshot, stale=bool(snapshot.payload))
+            return self._present_snapshot(snapshot, stale=bool(snapshot.payload), request=request)
 
         payload["visual_condition"] = self._visual_condition(payload["current"])
         try:
@@ -116,6 +119,7 @@ class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
             )
         except Exception:
             payload["ai_summary"] = "AI weather summary is temporarily unavailable; current conditions are shown above."
+        payload["summary_version"] = self.summary_version
         snapshot.payload = payload
         snapshot.fetched_at = now
         snapshot.last_attempt_at = now
@@ -124,7 +128,7 @@ class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
         snapshot.save(
             update_fields=["payload", "fetched_at", "last_attempt_at", "retry_after", "refresh_lock_until"]
         )
-        return self._view_data(snapshot, stale=False)
+        return self._present_snapshot(snapshot, stale=False, request=request)
 
     def fetch_current(self, location):
         query = urlencode({"access_key": settings.WEATHERSTACK_API_KEY, "query": location, "units": "m"})
@@ -207,7 +211,7 @@ class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
         if "visual_condition" not in payload:
             payload["visual_condition"] = self._visual_condition(current)
             changed = True
-        if not payload.get("ai_summary"):
+        if not payload.get("ai_summary") or payload.get("summary_version") != self.summary_version:
             try:
                 payload["ai_summary"] = self.summarizer.summarize(
                     {"location": payload.get("location", {}), "current": current}
@@ -215,7 +219,35 @@ class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
             except Exception:
                 payload["ai_summary"] = "AI weather summary is temporarily unavailable; current conditions are shown above."
             changed = True
+        payload["summary_version"] = self.summary_version
         if changed:
             snapshot.payload = payload
             snapshot.save(update_fields=["payload"])
         return {**payload, "fetched_at": snapshot.fetched_at, "is_stale": stale}
+
+    def _present_snapshot(self, snapshot, stale, request):
+        result = self._enrich_snapshot(snapshot, stale)
+        if result:
+            result["greeting"] = self._user_greeting(request, result.get("location", {}))
+        return result
+
+    @staticmethod
+    def _user_greeting(request, location):
+        user = getattr(request, "user", None)
+        name = ""
+        if user and getattr(user, "is_authenticated", False):
+            name = user.get_full_name().strip() or user.get_username()
+        name = name or "there"
+
+        try:
+            local_time = timezone.now().astimezone(ZoneInfo(location.get("timezone_id", "Africa/Lagos")))
+        except (KeyError, TypeError, ValueError):
+            local_time = timezone.localtime()
+        hour = local_time.hour
+        if 5 <= hour < 12:
+            greeting = "Good morning"
+        elif 12 <= hour < 17:
+            greeting = "Good afternoon"
+        else:
+            greeting = "Good evening"
+        return f"{greeting}, {name}!"

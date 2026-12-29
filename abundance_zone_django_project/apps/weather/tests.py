@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+from datetime import datetime, timezone as datetime_timezone
 from unittest.mock import Mock, patch
 
 from django.template.loader import render_to_string
@@ -40,6 +41,19 @@ class WeatherstackWeatherServiceTests(TestCase):
         self.assertIn("Lagos", html)
         self.assertIn("Live conditions unavailable", html)
 
+    def test_widget_places_personalized_greeting_before_ai_summary(self):
+        html = render_to_string("dashboards/partials/weather_widget.html", {
+            "weather": {
+                "location": {"name": "Lagos", "country": "Nigeria"},
+                "current": {"temperature": 27, "weather_descriptions": ["Partly cloudy"]},
+                "visual_condition": "cloudy",
+                "greeting": "Good morning, Aghason Emmanuel!",
+                "ai_summary": "27°C with partly cloudy skies.",
+            },
+        })
+
+        self.assertLess(html.index("Good morning, Aghason Emmanuel!"), html.index("27°C with partly cloudy skies."))
+
     def mock_response(self):
         response = Mock()
         response.status = 200
@@ -65,6 +79,16 @@ class WeatherstackWeatherServiceTests(TestCase):
         self.assertEqual(classify({"weather_descriptions": ["Sunny"]}), "sunny")
         self.assertEqual(classify({"weather_descriptions": ["Cloudy"], "wind_speed": 28}), "windy")
         self.assertEqual(classify({"weather_descriptions": ["Clear"], "wind_speed": 28}), "windy")
+
+    @patch("apps.weather.services.timezone.now")
+    def test_greeting_uses_full_name_and_lagos_local_time(self, mocked_now):
+        mocked_now.return_value = datetime(2026, 12, 29, 8, tzinfo=datetime_timezone.utc)
+        request = self.factory.get("/dashboard/super-admin/")
+        request.user = Mock(is_authenticated=True, get_full_name=Mock(return_value="Aghason Emmanuel"))
+
+        greeting = self.service._user_greeting(request, {"timezone_id": "Africa/Lagos"})
+
+        self.assertEqual(greeting, "Good morning, Aghason Emmanuel!")
 
     @override_settings(WEATHERSTACK_API_KEY="test-key")
     @patch("apps.weather.services.urlopen")

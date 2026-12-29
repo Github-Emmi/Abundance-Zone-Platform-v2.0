@@ -1,4 +1,5 @@
-<section class="weather-glass mb-6 overflow-hidden p-5 sm:p-7" aria-labelledby="weather-heading">
+<section class="weather-glass mb-6 overflow-hidden p-5 sm:p-7" aria-labelledby="weather-heading" x-data="{ isMobile: window.matchMedia('(max-width: 639px)').matches, summaryOpen: window.matchMedia('(min-width: 640px)').matches, toggleSummary() { if (this.isMobile) this.summaryOpen = !this.summaryOpen }, syncViewport() { this.isMobile = window.matchMedia('(max-width: 639px)').matches; this.summaryOpen = !this.isMobile } }" :role="isMobile ? 'button' : null" :tabindex="isMobile ? 0 : null" :aria-expanded="(isMobile ? summaryOpen : true).toString()" aria-controls="weather-ai-summary" @click="toggleSummary()" @keydown.enter.prevent="toggleSummary()" @keydown.space.prevent="toggleSummary()" @resize.window="syncViewport()">
+  <span class="weather-glass__disclosure" :class="{ 'is-expanded': summaryOpen }" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
   <div class="weather-glass__particle-layer" data-weather-particles aria-hidden="true"></div>
   <div class="weather-glass__content">
   <div class="weather-glass__layout">
@@ -50,7 +51,7 @@
     {% endif %}
   </div>
   {% if weather.ai_summary %}
-    <div class="weather-glass__summary"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><div><p class="weather-glass__summary-label">AI weather brief</p><p>{{ weather.ai_summary }}</p></div></div>
+    <div id="weather-ai-summary" class="weather-glass__summary" x-cloak x-show="!isMobile || summaryOpen" x-transition.opacity.duration.200ms><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><div><p class="weather-glass__summary-label">{{ weather.greeting|default:"Weather brief" }}</p><p>{{ weather.ai_summary }}</p></div></div>
   {% endif %}
   {% if weather.fetched_at %}<p class="weather-glass__updated">Weather data updated {{ weather.fetched_at|date:"M j, g:i A" }}{% if weather.is_stale %} · saved reading{% endif %}</p>{% endif %}
   </div>
