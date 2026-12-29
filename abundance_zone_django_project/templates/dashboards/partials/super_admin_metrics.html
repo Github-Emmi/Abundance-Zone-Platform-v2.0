@@ -41,33 +41,4 @@
   {{ youth_growth|json_script:"youth-data" }}
   {{ attendance_trends|json_script:"attendance-data" }}
   {{ event_participation|json_script:"event-data" }}
-  <script>
-    const youthData = JSON.parse(document.getElementById('youth-data').textContent);
-    const attendanceData = JSON.parse(document.getElementById('attendance-data').textContent);
-    const eventData = JSON.parse(document.getElementById('event-data').textContent);
-
-    const makeChart = (id, type, labels, datasets, options = {}) => {
-      const canvas = document.getElementById(id);
-      if (!canvas) return null;
-      const existing = Chart.getChart(canvas);
-      if (existing) existing.destroy();
-      canvas.style.width = '100%';
-      canvas.style.height = '100%';
-      return new Chart(canvas, {
-        type,
-        data: { labels, datasets },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
-          resizeDelay: 100,
-          ...options,
-        },
-      });
-    };
-
-    makeChart('youthGrowthChart','line',youthData.map(x=>x.month),[{label:'Youth',data:youthData.map(x=>x.count),borderColor:'#059669',backgroundColor:'rgba(5,150,105,.12)',fill:true,tension:.35}]);
-    makeChart('attendanceChart','line',attendanceData.map(x=>x.date),[{label:'Present',data:attendanceData.map(x=>x.present),borderColor:'#10b981',tension:.35},{label:'Absent',data:attendanceData.map(x=>x.absent),borderColor:'#ef4444',tension:.35}]);
-    makeChart('eventChart','doughnut',eventData.map(x=>x.event_type),[{data:eventData.map(x=>x.count),backgroundColor:['#10b981','#3b82f6','#8b5cf6','#f59e0b','#ef4444','#64748b','#ec4899']}], {maintainAspectRatio:false});
-  </script>
 </div>
