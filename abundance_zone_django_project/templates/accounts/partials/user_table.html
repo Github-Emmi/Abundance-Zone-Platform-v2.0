@@ -1,0 +1,33 @@
+<section class="az-card overflow-hidden" aria-label="Users and roles">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+    <p class="text-sm font-semibold text-slate-700">{{ page_obj.paginator.count }} account{{ page_obj.paginator.count|pluralize }}</p>
+    <p class="text-xs text-slate-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages|default:1 }}</p>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="table table-sm min-w-[760px]">
+      <thead><tr><th>Account</th><th>Role</th><th>Scope</th><th>Status</th><th class="text-right">Actions</th></tr></thead>
+      <tbody>
+        {% for user_item in users %}
+          <tr>
+            <td><p class="font-semibold text-slate-800">{{ user_item.get_full_name|default:user_item.username }}</p><p class="text-xs text-slate-500">{{ user_item.username }}{% if user_item.email %} · {{ user_item.email }}{% endif %}</p></td>
+            <td><span class="badge badge-ghost badge-sm whitespace-nowrap">{{ user_item.get_role_display }}</span></td>
+            <td class="text-sm text-slate-600">{% if user_item.department %}{{ user_item.department.name }} · {{ user_item.department.branch.name }}{% elif user_item.branch %}{{ user_item.branch.name }}{% else %}Regional{% endif %}</td>
+            <td><span class="badge badge-sm {% if user_item.is_active %}badge-success{% else %}badge-ghost{% endif %}">{% if user_item.is_active %}Active{% else %}Inactive{% endif %}</span>{% if user_item.is_verified %}<span class="ml-1 text-[10px] text-sky-700">Verified</span>{% endif %}</td>
+            <td><div class="flex justify-end gap-1">{% if user_item.is_superuser %}<span class="px-2 py-1 text-[10px] text-slate-400">Django admin</span>{% else %}<a href="{% url 'accounts:user_edit' user_item.pk %}" class="btn btn-ghost btn-xs rounded-lg">Edit</a>{% if user_item.pk != request.user.pk %}<form method="post" action="{% url 'accounts:user_toggle_active' user_item.pk %}" onsubmit="return confirm('{% if user_item.is_active %}Deactivate{% else %}Activate{% endif %} this account?')">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-xs rounded-lg {% if user_item.is_active %}text-rose-700{% else %}text-emerald-700{% endif %}">{% if user_item.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>{% endif %}{% endif %}</div></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="py-12 text-center"><p class="font-semibold text-slate-700">No accounts match these filters.</p><p class="mt-1 text-sm text-slate-500">Try another search or clear a filter.</p></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+    <nav class="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3" aria-label="User pages">
+      <p class="text-xs text-slate-500">{{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}</p>
+      <div class="flex gap-2">
+        {% if page_obj.has_previous %}<a class="btn btn-ghost btn-xs" href="?q={{ query|urlencode }}&role={{ role_filter|urlencode }}&branch={{ branch_filter|urlencode }}&status={{ status_filter|urlencode }}&page={{ page_obj.previous_page_number }}" hx-get="?q={{ query|urlencode }}&role={{ role_filter|urlencode }}&branch={{ branch_filter|urlencode }}&status={{ status_filter|urlencode }}&page={{ page_obj.previous_page_number }}" hx-target="#user-table">Previous</a>{% endif %}
+        {% if page_obj.has_next %}<a class="btn btn-ghost btn-xs" href="?q={{ query|urlencode }}&role={{ role_filter|urlencode }}&branch={{ branch_filter|urlencode }}&status={{ status_filter|urlencode }}&page={{ page_obj.next_page_number }}" hx-get="?q={{ query|urlencode }}&role={{ role_filter|urlencode }}&branch={{ branch_filter|urlencode }}&status={{ status_filter|urlencode }}&page={{ page_obj.next_page_number }}" hx-target="#user-table">Next</a>{% endif %}
+      </div>
+    </nav>
+  {% endif %}
+</section>

@@ -17,6 +17,7 @@ class BranchDashboardTests(TestCase):
         response = self.client.get("/branches/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Open branches")
+        self.assertContains(response, 'href="/admin/branches/branch/"')
         self.assertContains(response, "Test Branch")
 
     def test_non_super_admin_cannot_open_branch_routes(self):

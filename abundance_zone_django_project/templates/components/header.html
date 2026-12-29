@@ -1,19 +1,24 @@
 {% load static %}
-<header class="sticky top-0 z-30 flex h-[76px] items-center gap-3 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl sm:px-6 xl:px-8" role="banner">
-  <button type="button" class="btn btn-ghost btn-square shrink-0" style="position:relative;z-index:20" @click="if (isDesktop) { desktopSidebarOpen = !desktopSidebarOpen } else { sidebarOpen = true }" :aria-expanded="(isDesktop ? desktopSidebarOpen : sidebarOpen).toString()" aria-controls="admin-sidebar" aria-label="Toggle navigation"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+<header class="sticky top-0 z-30 flex h-[76px] items-center gap-1 border-b border-slate-200/80 bg-white/90 px-2 backdrop-blur-xl sm:gap-3 sm:px-6 xl:px-8" role="banner">
+  <button type="button" class="btn btn-ghost btn-square btn-sm shrink-0 sm:btn-md" style="position:relative;z-index:20" @click="if (isDesktop) { desktopSidebarOpen = !desktopSidebarOpen } else { sidebarOpen = true }" :aria-expanded="(isDesktop ? desktopSidebarOpen : sidebarOpen).toString()" aria-controls="admin-sidebar" aria-label="Toggle navigation"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
   <div class="flex min-w-0 flex-1 items-center justify-center">
     <a href="{% url 'accounts:dashboard_super_admin' %}" aria-label="Abundance Zone dashboard"><img src="{% static 'images/abundance-zone-crest.jpeg' %}" alt="Abundance Zone crest" class="h-11 w-11 object-contain sm:h-12 sm:w-12"></a>
   </div>
-  <a href="{% url 'accounts:dashboard_super_admin' %}" class="btn btn-ghost btn-circle btn-sm" title="Dashboard" aria-label="Dashboard">⌂</a>
-  <div class="dropdown dropdown-end">
+  <a href="{% url 'accounts:dashboard_super_admin' %}" class="btn btn-ghost btn-circle btn-sm hidden sm:inline-flex" title="Dashboard" aria-label="Dashboard">⌂</a>
+  <div class="dropdown dropdown-end hidden sm:block">
     <button type="button" class="btn btn-ghost btn-circle btn-sm" aria-label="Notifications" title="Notifications"><span aria-hidden="true">♧</span></button>
     <div tabindex="0" class="dropdown-content z-50 mt-3 w-72 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl"><p class="font-semibold">Notifications</p><p class="mt-1 text-sm text-slate-500">You’re all caught up.</p><a class="btn btn-ghost btn-xs mt-2" href="{% url 'admin:notifications_notification_changelist' %}">Manage notifications</a></div>
   </div>
-  <div class="dropdown dropdown-end">
-    <button type="button" class="btn btn-ghost btn-sm gap-2 rounded-xl" aria-label="Open user menu"><span class="avatar placeholder"><span class="w-8 rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">{{ request.user.username|slice:":2"|upper }}</span></span><span aria-hidden="true">⌄</span></button>
-    <ul tabindex="0" class="menu dropdown-content z-50 mt-3 w-52 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-      <li><a href="{% url 'admin:accounts_user_change' request.user.pk %}">Account profile</a></li>
-      <li><span aria-disabled="true" class="flex cursor-not-allowed items-center justify-between text-slate-400">Theme <span class="text-[10px] font-semibold uppercase">Coming soon</span></span></li>
+  <div class="dropdown dropdown-end admin-user-dropdown-wrap" x-data="{ userMenuOpen: false }" @keydown.escape.window="userMenuOpen = false" @click.outside="userMenuOpen = false">
+    <button type="button" class="btn btn-ghost btn-sm min-w-12 gap-1 rounded-xl px-1 sm:gap-2 sm:px-3" aria-label="Open user menu" aria-haspopup="menu" aria-controls="admin-user-menu" :aria-expanded="userMenuOpen.toString()" @click.prevent.stop="userMenuOpen = !userMenuOpen"><span class="avatar placeholder"><span class="w-8 rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">{{ request.user.username|slice:":2"|upper }}</span></span><span aria-hidden="true" class="transition-transform" :class="userMenuOpen ? 'rotate-180' : ''">⌄</span></button>
+    <ul id="admin-user-menu" tabindex="0" x-cloak x-show="userMenuOpen" x-transition.opacity.duration.150ms style="z-index:1000" class="admin-user-dropdown menu dropdown-content z-[1000] mt-3 w-[18rem] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+      <li class="mt-1 border-t border-slate-100 pt-2">
+        <label for="theme-mode-toggle" class="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-3 py-2 text-sm font-medium">
+          <span>Dark mode</span>
+          <input id="theme-mode-toggle" type="checkbox" class="toggle toggle-sm toggle-success" role="switch" aria-label="Toggle dark mode" data-theme-toggle>
+        </label>
+      </li>
+      <li><button type="button" class="flex items-center justify-between text-xs" data-theme-system aria-pressed="false"><span>Use system theme</span><span class="text-[10px] text-slate-500" data-theme-mode-label>Light</span></button></li>
       <li><a href="{% url 'accounts:logout' %}">Sign out</a></li>
     </ul>
   </div>

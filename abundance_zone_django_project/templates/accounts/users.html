@@ -1,0 +1,25 @@
+{% extends "base_admin.html" %}
+{% block title %}Users & Roles · Abundance Zone{% endblock %}
+{% block admin_content %}
+  {% include "components/page_header.html" with page_title=page_title page_eyebrow=page_eyebrow page_description=page_description %}
+
+  <section class="mb-5 grid gap-3 sm:grid-cols-3" aria-label="Account summary">
+    <article class="az-card p-4"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">All accounts</p><p class="mt-2 text-2xl font-bold text-slate-950">{{ total_users }}</p></article>
+    <article class="az-card p-4"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Active accounts</p><p class="mt-2 text-2xl font-bold text-emerald-700">{{ active_users }}</p></article>
+    <article class="az-card p-4"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Active Super Admins</p><p class="mt-2 text-2xl font-bold text-slate-950">{{ super_admin_count }}</p></article>
+  </section>
+
+  <form id="user-filters" method="get" action="{% url 'accounts:users' %}" hx-get="{% url 'accounts:users' %}" hx-target="#user-table" hx-swap="innerHTML" hx-trigger="submit, change, keyup changed delay:300ms from:#user-search" class="az-card mb-4 grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-[minmax(12rem,1fr)_12rem_12rem_10rem_auto]">
+    <label class="sr-only" for="user-search">Search users</label>
+    <input id="user-search" type="search" name="q" value="{{ query }}" class="input input-bordered input-sm w-full rounded-xl" placeholder="Search name, username, email">
+    <label class="sr-only" for="role-filter">Filter by role</label>
+    <select id="role-filter" name="role" class="select select-bordered select-sm w-full rounded-xl"><option value="">All roles</option>{% for value,label in role_choices %}<option value="{{ value }}" {% if role_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <label class="sr-only" for="branch-filter">Filter by branch</label>
+    <select id="branch-filter" name="branch" class="select select-bordered select-sm w-full rounded-xl"><option value="">All branches</option>{% for branch in branches %}<option value="{{ branch.pk }}" {% if branch_filter == branch.pk|stringformat:"s" %}selected{% endif %}>{{ branch.name }}</option>{% endfor %}</select>
+    <label class="sr-only" for="status-filter">Filter by status</label>
+    <select id="status-filter" name="status" class="select select-bordered select-sm w-full rounded-xl"><option value="">All statuses</option><option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option><option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option></select>
+    <div class="flex gap-2"><button type="submit" class="btn btn-outline btn-sm flex-1 rounded-xl">Filter</button><a href="{% url 'accounts:user_create' %}" class="btn btn-primary btn-sm flex-1 rounded-xl">Add user</a></div>
+  </form>
+
+  <div id="user-table">{% include "accounts/partials/user_table.html" %}</div>
+{% endblock %}

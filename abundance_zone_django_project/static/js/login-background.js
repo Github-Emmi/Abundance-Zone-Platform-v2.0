@@ -4,17 +4,20 @@ class LoginAmbientField {
   }
 
   start() {
-    const host = document.getElementById('login-ambient');
-    const shell = document.querySelector('[data-login-shell]');
-    if (!host || !shell) return;
+    const host = document.getElementById('login-ambient') || document.getElementById('admin-ambient');
+    const shell = document.querySelector('[data-login-shell]') || document.querySelector('[data-admin-shell]');
+    if (!host) return;
 
     const syncTheme = () => {
-      const theme = this.media.matches ? 'dark' : 'light';
-      shell.dataset.systemTheme = theme;
+      const theme = document.documentElement.dataset.azTheme || (this.media.matches ? 'dark' : 'light');
+      if (shell) shell.dataset.systemTheme = theme;
       document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme);
     };
     syncTheme();
-    this.media.addEventListener('change', syncTheme);
+    document.addEventListener('az:theme-change', syncTheme);
+    this.media.addEventListener('change', () => {
+      if (document.documentElement.dataset.azTheme === 'system') syncTheme();
+    });
 
     if (!window.p5 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -46,7 +49,7 @@ class LoginAmbientField {
 
       p.draw = () => {
         p.clear();
-        const dark = this.media.matches;
+        const dark = document.documentElement.dataset.azTheme === 'dark';
         stars.forEach(star => {
           star.phase += star.speed;
           star.y -= .035;

@@ -36,7 +36,7 @@ class SuperAdminNavigation:
         ("Departments", "departments:dashboard", "▤", "/departments/"),
     )
     admin_items = (
-        ("Users & roles", "admin:accounts_user_changelist", "♙", "/admin/accounts/user/"),
+        ("Users & roles", "accounts:users", "♙", "/users/"),
     )
 
     @classmethod
@@ -52,9 +52,9 @@ class SuperAdminNavigation:
         administration.append(
             NavigationItem(
                 "Settings",
-                reverse("admin:accounts_user_change", args=[request.user.pk]),
+                reverse("accounts:settings"),
                 "⚙",
-                "/admin/accounts/user/",
+                "/settings/",
             ).as_context(request.path)
         )
         return {"primary": primary, "admin": administration}

@@ -37,6 +37,7 @@ from .views import (
     super_admin_dashboard,
     youth_member_dashboard,
 )
+from .management_views import personal_settings, user_management_form, user_management_list, user_toggle_active
 
 app_name = "accounts"
 
@@ -44,6 +45,11 @@ urlpatterns = [
     path("finance/", FinanceManagementView.as_view(), name="finance"),
     path("", Login.as_view(), name="login"),
     path("logout/", sign_out, name="logout"),
+    path("users/", user_management_list, name="users"),
+    path("users/new/", user_management_form, name="user_create"),
+    path("users/<int:pk>/edit/", user_management_form, name="user_edit"),
+    path("users/<int:pk>/toggle-active/", user_toggle_active, name="user_toggle_active"),
+    path("settings/", personal_settings, name="settings"),
     path("dashboard/", dashboard, name="dashboard"),
     path("dashboard/super-admin/", super_admin_dashboard, name="dashboard_super_admin"),
     path("dashboard/coordinator/", coordinator_dashboard, name="dashboard_coordinator"),

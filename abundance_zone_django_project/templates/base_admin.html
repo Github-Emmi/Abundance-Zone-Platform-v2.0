@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}{{ page_title|default:"Administration" }} · Abundance Zone{% endblock %}
+{% block base_nav %}{% endblock %}
 {% block head %}
   {% block admin_head %}{% endblock %}
 {% endblock %}
 {% block content %}
-<div class="flex min-h-screen bg-canvas font-sans" x-data="{ sidebarOpen: false, desktopSidebarOpen: true, isDesktop: window.matchMedia('(min-width: 1024px)').matches }" @keydown.escape.window="sidebarOpen = false" @resize.window="isDesktop = window.matchMedia('(min-width: 1024px)').matches; sidebarOpen = false">
+<div class="admin-shell relative isolate flex min-h-screen bg-canvas font-sans" data-admin-shell x-data="{ sidebarOpen: false, desktopSidebarOpen: true, isDesktop: window.matchMedia('(min-width: 1024px)').matches }" @keydown.escape.window="sidebarOpen = false" @resize.window="isDesktop = window.matchMedia('(min-width: 1024px)').matches; sidebarOpen = false">
+  <div id="admin-ambient" class="admin-ambient" aria-hidden="true"></div>
   <div class="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[1px] lg:hidden" x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" x-cloak></div>
   {% include "components/sidebar.html" %}
   <div class="flex min-h-screen min-w-0 flex-1 flex-col">
@@ -34,6 +36,7 @@
     });
   </script>
   <script src="{% static 'vendor/p5.min.js' %}"></script>
+  <script src="{% static 'js/login-background.js' %}"></script>
   <script src="{% static 'js/admin-glass-ui.js' %}"></script>
   <script src="{% static 'js/ai-floating.js' %}"></script>
   {% block admin_scripts %}{% endblock %}

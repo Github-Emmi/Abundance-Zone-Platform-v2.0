@@ -5,6 +5,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
+  <script>
+    (function () {
+      var preference = 'light';
+      try {
+        var saved = localStorage.getItem('abundance-zone-theme');
+        if (saved === 'light' || saved === 'dark' || saved === 'system') preference = saved;
+      } catch (_) {}
+      var dark = preference === 'dark' || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.azTheme = dark ? 'dark' : 'light';
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="color-scheme"]').setAttribute('content', dark ? 'dark light' : 'light dark');
+    })();
+  </script>
   <title>{% block title %}Abundance Zone{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,10 +26,11 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <script defer src="https://unpkg.com/htmx.org@2.0.4"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+  <script defer src="{% static 'js/theme-manager.js' %}"></script>
   {% block head %}{% endblock %}
 </head>
 <body class="min-h-screen bg-canvas text-ink antialiased">
-  {% if user.is_authenticated %}
+  {% block base_nav %}{% if user.is_authenticated %}
   <nav class="border-b border-slate-200 bg-white">
     <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
       <a href="{% url 'accounts:dashboard' %}" class="font-bold text-emerald-700">Abundance Zone</a>
@@ -24,7 +39,7 @@
       </div>
     </div>
   </nav>
-  {% endif %}
+  {% endif %}{% endblock %}
   <main>{% block content %}{% endblock %}</main>
   {% block scripts %}{% endblock %}
 </body>

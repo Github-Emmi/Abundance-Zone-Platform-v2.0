@@ -1,0 +1,32 @@
+{% extends "base_admin.html" %}
+{% block title %}Settings · Abundance Zone{% endblock %}
+{% block admin_content %}
+  {% include "components/page_header.html" with page_title=page_title page_eyebrow=page_eyebrow page_description=page_description %}
+  <section class="az-card mb-5 p-5 sm:p-6" aria-labelledby="account-access-heading">
+    <h2 id="account-access-heading" class="font-bold text-slate-950">Account access</h2>
+    <dl class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Username</dt><dd class="mt-1 break-all text-sm font-semibold text-slate-800">{{ request.user.username }}</dd></div>
+      <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Role</dt><dd class="mt-1 text-sm font-semibold text-slate-800">{{ request.user.get_role_display }}</dd></div>
+      <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Branch</dt><dd class="mt-1 text-sm font-semibold text-slate-800">{{ request.user.branch.name|default:"Regional" }}</dd></div>
+      <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Department</dt><dd class="mt-1 text-sm font-semibold text-slate-800">{{ request.user.department.name|default:"Not assigned" }}</dd></div>
+    </dl>
+  </section>
+  <div class="grid max-w-5xl gap-5 xl:grid-cols-2">
+    <section class="az-card p-5 sm:p-6" aria-labelledby="profile-settings-heading">
+      <h2 id="profile-settings-heading" class="font-bold text-slate-950">Profile</h2><p class="mt-1 text-sm text-slate-500">Update the name and contact details shown across the platform.</p>
+      <form method="post" class="mt-5 space-y-4">{% csrf_token %}<input type="hidden" name="action" value="profile">
+        {% if profile_form.non_field_errors %}<div class="alert alert-error text-sm">{{ profile_form.non_field_errors }}</div>{% endif %}
+        {% for field in profile_form %}<div><label class="label px-0 py-1" for="{{ field.id_for_label }}"><span class="label-text font-semibold text-slate-700">{{ field.label }}</span></label>{{ field }}{% for error in field.errors %}<p class="mt-1 text-xs font-semibold text-rose-700">{{ error }}</p>{% endfor %}</div>{% endfor %}
+        <button type="submit" class="btn btn-primary btn-sm rounded-xl">Save profile</button>
+      </form>
+    </section>
+    <section class="az-card p-5 sm:p-6" aria-labelledby="password-settings-heading">
+      <h2 id="password-settings-heading" class="font-bold text-slate-950">Password & security</h2><p class="mt-1 text-sm text-slate-500">Choose a strong password. Your current session stays signed in after the change.</p>
+      <form method="post" class="mt-5 space-y-4">{% csrf_token %}<input type="hidden" name="action" value="password">
+        {% if password_form.non_field_errors %}<div class="alert alert-error text-sm" role="alert">{{ password_form.non_field_errors }}</div>{% endif %}
+        {% for field in password_form %}<div><label class="label px-0 py-1" for="{{ field.id_for_label }}"><span class="label-text font-semibold text-slate-700">{{ field.label }}</span></label><input type="password" name="{{ field.html_name }}" id="{{ field.id_for_label }}" class="input input-bordered w-full rounded-xl bg-white" autocomplete="current-password" {% if field.field.required %}required{% endif %}>{% if field.help_text %}<div class="mt-1 text-xs leading-5 text-slate-500">{{ field.help_text|safe }}</div>{% endif %}{% for error in field.errors %}<p class="mt-1 text-xs font-semibold text-rose-700" role="alert">{{ error }}</p>{% endfor %}</div>{% endfor %}
+        <button type="submit" class="btn btn-outline btn-sm rounded-xl">Change password</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}
