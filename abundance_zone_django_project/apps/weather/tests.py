@@ -38,7 +38,7 @@ class WeatherstackWeatherServiceTests(TestCase):
     def test_widget_renders_a_fallback_when_weather_is_unavailable(self):
         html = render_to_string("dashboards/partials/weather_widget.html", {"weather": None})
 
-        self.assertIn("Lagos", html)
+        self.assertIn("Oshodi/Isolo", html)
         self.assertIn("Live conditions unavailable", html)
 
     def test_widget_places_personalized_greeting_before_ai_summary(self):
@@ -135,7 +135,7 @@ class WeatherstackWeatherServiceTests(TestCase):
 
     @override_settings(WEATHERSTACK_API_KEY="test-key")
     @patch("apps.weather.services.urlopen")
-    def test_successful_response_is_reused_for_24_hours(self, mocked_urlopen):
+    def test_successful_response_is_reused_until_scheduled_refresh(self, mocked_urlopen):
         mocked_urlopen.return_value = self.mock_response()
         request = self.factory.get("/dashboard/super-admin/", REMOTE_ADDR="8.8.8.8")
 
@@ -147,6 +147,19 @@ class WeatherstackWeatherServiceTests(TestCase):
         self.assertEqual(WeatherApiUsage.objects.get().request_count, 1)
         self.summarizer.summarize.assert_called_once()
         self.assertNotIn("8.8.8.8", str(WeatherSnapshot.objects.values("cache_key", "payload").get()))
+
+    def test_weather_refreshes_at_830_am_wat_next_day(self):
+        snapshot = WeatherSnapshot(
+            fetched_at=datetime(2026, 12, 29, 19, 30, tzinfo=datetime_timezone.utc)
+        )
+        before_refresh = datetime(2026, 12, 30, 7, 29, tzinfo=datetime_timezone.utc)
+        at_refresh = datetime(2026, 12, 30, 7, 30, tzinfo=datetime_timezone.utc)
+
+        self.assertFalse(self.service._scheduled_refresh_due(snapshot, before_refresh))
+        self.assertTrue(self.service._scheduled_refresh_due(snapshot, at_refresh))
+
+        next_refresh = self.service._next_scheduled_refresh(before_refresh)
+        self.assertEqual(next_refresh.isoformat(), "2026-12-30T08:30:00+01:00")
 
     @override_settings(WEATHERSTACK_API_KEY="test-key", WEATHERSTACK_MONTHLY_REQUEST_LIMIT=1)
     @patch("apps.weather.services.urlopen")

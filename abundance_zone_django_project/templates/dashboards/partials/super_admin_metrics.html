@@ -23,7 +23,7 @@
         </blockquote>
         <p class="mt-4 text-sm leading-6 text-slate-600">{{ daily_bible_verse.reflection }}</p>
         {% if daily_bible_verse.prayer %}<p class="mt-3 border-t border-emerald-100 pt-3 text-xs italic leading-5 text-slate-500">{{ daily_bible_verse.prayer }}</p>{% endif %}
-        <p class="mt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Powered by {{ daily_bible_verse.provider }} · refreshes daily</p>
+        <p class="mt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Powered by {{ daily_bible_verse.provider }} · refreshes at midnight WAT</p>
       </div>
     </article>
     <article class="az-card min-w-0 p-5 sm:p-6"><div class="mb-5"><h2 class="font-bold text-slate-950">Attendance trends</h2><p class="mt-1 text-xs text-slate-500">Present and absent records over the selected period</p></div><div class="relative h-[260px] w-full"><canvas id="attendanceChart" aria-label="Attendance trend"></canvas></div></article>

@@ -3,7 +3,7 @@ import hmac
 import ipaddress
 import json
 from abc import ABC, abstractmethod
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -69,7 +69,9 @@ class WeatherInsightSummarizer:
 
 class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
     endpoint = "https://api.weatherstack.com/current"
-    snapshot_ttl = timedelta(hours=24)
+    wat = ZoneInfo("Africa/Lagos")
+    refresh_hour = 8
+    refresh_minute = 30
     retry_delay = timedelta(hours=6)
     refresh_lease = timedelta(seconds=30)
     summary_version = 3
@@ -90,7 +92,7 @@ class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
         snapshot, _ = WeatherSnapshot.objects.get_or_create(cache_key=cache_key)
         now = timezone.now()
 
-        if snapshot.fetched_at and now - snapshot.fetched_at < self.snapshot_ttl:
+        if not self._scheduled_refresh_due(snapshot, now):
             return self._present_snapshot(snapshot, stale=False, request=request)
         if snapshot.retry_after and now < snapshot.retry_after:
             return self._present_snapshot(snapshot, stale=bool(snapshot.payload), request=request)
@@ -189,6 +191,33 @@ class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
             usage.save(update_fields=["request_count"])
             return True
 
+    def _scheduled_refresh_cutoff(self, now):
+        wat_now = now.astimezone(self.wat)
+        return datetime.combine(
+            wat_now.date(),
+            time(hour=self.refresh_hour, minute=self.refresh_minute),
+            tzinfo=self.wat,
+        )
+
+    def _next_scheduled_refresh(self, now):
+        cutoff = self._scheduled_refresh_cutoff(now)
+        wat_now = now.astimezone(self.wat)
+        if wat_now >= cutoff:
+            cutoff = cutoff + timedelta(days=1)
+        return cutoff
+
+    def _scheduled_refresh_due(self, snapshot, now):
+        if not snapshot.fetched_at:
+            return True
+        cutoff = self._scheduled_refresh_cutoff(now)
+        wat_now = now.astimezone(self.wat)
+        if wat_now < cutoff:
+            previous_cutoff = cutoff - timedelta(days=1)
+            fetched_wat = snapshot.fetched_at.astimezone(self.wat)
+            return fetched_wat < previous_cutoff
+        fetched_wat = snapshot.fetched_at.astimezone(self.wat)
+        return fetched_wat < cutoff
+
     @staticmethod
     def _next_month(now):
         if now.month == 12:
@@ -229,6 +258,7 @@ class WeatherstackWeatherService(RequestLocationMixin, WeatherProvider):
         result = self._enrich_snapshot(snapshot, stale)
         if result:
             result["greeting"] = self._user_greeting(request, result.get("location", {}))
+            result["next_refresh_at"] = self._next_scheduled_refresh(timezone.now())
         return result
 
     @staticmethod
